@@ -83,23 +83,73 @@ or Key Vault. Do not commit it to the repository.
    managed identity for the deployed Function App.
 7. Select **Review + create**, then **Create**.
 
-After the service is created, create an index named `support-chunks`. The index
-should contain:
+After the service is created, create an index named `support-chunks` in the
+Portal (**Indexes > Add index**). The application never creates or changes the
+index. At startup it only checks that the index exists, that every field below
+is present, and that the vector dimension matches the embedding model. If
+anything is wrong, the app stops with a clear message.
 
-```text
-chunk_id       key field, Edm.String
-document_id    filterable Edm.String
-content        searchable Edm.String
-contentVector  vector field with the embedding model dimensions
-file_name      searchable/filterable Edm.String
-blob_path      retrievable Edm.String
-page_number    filterable Edm.Int32, when available
-version        filterable Edm.String
-```
+Create these fields exactly (names are case-sensitive). A blank cell means
+leave the box unticked.
 
-The exact vector dimension must match the embedding model deployment. Define
-the index in code or an import wizard once the model choice is fixed; do not
-guess the dimension.
+| Field | Type | Key | Retrievable | Filterable | Sortable | Facetable | Searchable | Analyzer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `chunk_id` | `Edm.String` | Yes | Yes | | | | | |
+| `content` | `Edm.String` | | Yes | | | | Yes | `en.microsoft` |
+| `contentVector` | `Collection(Edm.Single)` | | | | | | Yes (vector) | |
+| `metadata` | `Edm.String` | | Yes | | | | | |
+| `document_id` | `Edm.String` | | Yes | Yes | | | | |
+| `file_name` | `Edm.String` | | Yes | Yes | | | | |
+| `blob_path` | `Edm.String` | | Yes | | | | | |
+| `version` | `Edm.String` | | Yes | Yes | | | | |
+
+Why each field exists:
+
+- `chunk_id`: the key. The app builds it as `{document_id}_{version}_{n}`, so
+  re-running ingestion overwrites the same records instead of duplicating them.
+- `content`: the chunk text that is sent to the chat model.
+- `contentVector`: the embedding. Leave **Retrievable** off; it is large and
+  never returned.
+- `metadata`: **required by the LangChain Azure AI Search wrapper.** It stores
+  the chunk's metadata as a JSON string and must be **Retrievable**; this is how
+  `document_id`, `file_name` and the other values come back with a search
+  result. Do not make it searchable.
+- `document_id`, `version`: **Filterable** is required. The app uses a filter
+  on them to delete older versions of a document after a new one is indexed.
+- `file_name`, `blob_path`: shown to the user as the source of an answer.
+
+Vector configuration for `contentVector`:
+
+- **Dimensions** must equal the embedding deployment's output size, for example
+  1536 for `text-embedding-3-small` or `text-embedding-ada-002`, and 3072 for
+  `text-embedding-3-large`. Check the model you deployed in section 6. Do not
+  guess; a wrong value makes the app refuse to start.
+- Create a **vector search profile** (any name, for example `vector-profile`)
+  that uses an **HNSW** algorithm with the **cosine** metric.
+
+The `page_number` field from the earlier draft is removed: the first version
+loads plain `.md` and `.txt` files, which have no pages. Add it later together
+with PDF support.
+
+### Field names: LangChain vs Azure AI Search
+
+Azure AI Search accepts any field names. LangChain's `AzureSearch` wrapper
+expects four fixed roles and, by default, these names:
+
+| Role | LangChain default name | Name in this project |
+| --- | --- | --- |
+| Key | `id` | `chunk_id` |
+| Chunk text | `content` | `content` (same) |
+| Embedding | `content_vector` | `contentVector` |
+| Metadata JSON | `metadata` | `metadata` (same) |
+
+`src/providers.py` maps the two that differ (`chunk_id`, `contentVector`)
+through LangChain's `AZURESEARCH_FIELDS_ID` and
+`AZURESEARCH_FIELDS_CONTENT_VECTOR` settings. Any other metadata key
+(`document_id`, `file_name`, `blob_path`, `version`) is also written as its own
+top-level index field, but only when an index field with exactly that name
+exists. That is why these four names must match the metadata keys in
+`src/retriever.py`.
 
 ## 6. Create Azure OpenAI and Model Deployments
 
@@ -159,18 +209,27 @@ After creation, open **Settings > Configuration** and add the application
 settings required by `src/config.py` and the Azure clients:
 
 ```text
+ENVIRONMENT=production
 ADMIN_EMAIL
 AZURE_STORAGE_ACCOUNT_URL
 AZURE_STORAGE_CONTAINER=documents
 AZURE_SEARCH_ENDPOINT
 AZURE_SEARCH_INDEX_NAME=support-chunks
 AZURE_OPENAI_ENDPOINT
+AZURE_OPENAI_API_VERSION
 AZURE_OPENAI_CHAT_DEPLOYMENT=support-chat-model
 AZURE_OPENAI_EMBEDDING_DEPLOYMENT=text-embedding-model
 ```
 
 Use Key Vault references or managed identity instead of putting secret values
-directly in this list.
+directly in this list. `AZURE_OPENAI_API_KEY` is currently required by the
+application and should be a Key Vault reference. `AZURE_SEARCH_API_KEY` is
+optional: leave it unset on Azure so the Function App's managed identity is
+used, and set it only in a local `.env` when you want to run against Azure from
+your machine. The identity needs two roles on the Search service:
+**Search Index Data Contributor** (read and write chunks) and **Search Service
+Contributor** (the startup check reads the index definition; Azure has no
+narrower built-in role for that read). The app never creates or deletes indexes.
 
 ## 9. Connect Blob Storage to Event Grid
 

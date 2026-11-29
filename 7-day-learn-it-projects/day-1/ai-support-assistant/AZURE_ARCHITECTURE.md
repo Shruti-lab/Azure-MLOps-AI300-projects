@@ -97,23 +97,26 @@ large amounts of memory.
 
 ## Where Chunks Are Stored
 
-Azure AI Search is the runtime store for chunks. Each search document should
-contain fields similar to these:
+Azure AI Search is the runtime store for chunks. The index is created by hand
+in the Portal (see `AZURE_STEPS.md` section 5); the application only verifies
+it at startup. Each search document contains these fields:
 
 ```text
 chunk_id       unique ID for the chunk
 document_id    ID of the source document
 content        chunk text
 contentVector  embedding vector
+metadata       JSON string of the chunk metadata (required by the LangChain wrapper)
 file_name      original file name
 blob_path      source Blob Storage path
-page_number    source page when available
 version        document version
 ```
 
-The `content` field is used for keyword search. The `contentVector` field is
-used for vector search. Hybrid search combines both and is the recommended
-retrieval mode for this project.
+The `contentVector` field is used for vector search. The first version
+retrieves with vector search only: the "not enough evidence" decision compares
+a cosine-similarity score with a threshold, and hybrid (keyword plus vector)
+scores are on a different scale that a single threshold cannot handle. Hybrid
+search or the semantic ranker can be added later with its own threshold.
 
 Optionally write the extracted text and chunks to:
 
