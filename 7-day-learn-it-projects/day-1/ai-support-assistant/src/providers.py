@@ -214,17 +214,49 @@ def _odata(value: str) -> str:
     return value.replace("'", "''")
 
 
+_DELETE_BATCH = 500   # chunks deleted per Azure Search round-trip
+
+
 def delete_stale_versions(doc_id: str, keep_version: str) -> None:
-    """Remove chunks of older versions of one document (called AFTER the new version is stored)."""
+    """Remove ALL chunks of older versions of one document.
+
+    Why batch + re-search instead of a single top=1000 call:
+    - Azure AI Search's `top` parameter caps the TOTAL results returned.
+      A document with more than `top` chunks in old versions would leave the
+      excess stale chunks in the index permanently.
+    - We delete in small batches and re-search after each batch.  If a delete
+      call fails partway through, the next iteration finds and retries exactly
+      the remaining stale records rather than skipping them.
+    - Memory stays bounded: we never accumulate all IDs before deleting.
+    """
     store = get_vectorstore()
     if settings.is_production:
         flt = f"document_id eq '{_odata(doc_id)}' and version ne '{_odata(keep_version)}'"
-        rows = store.client.search(search_text="*", filter=flt,
-                                   select=[INDEX_ID_FIELD], top=1000)
-        ids = [r[INDEX_ID_FIELD] for r in rows]
+        while True:
+            # Fetch one batch of stale IDs.  No `top` limit across iterations:
+            # each call returns at most _DELETE_BATCH rows; the loop continues
+            # until a call returns nothing.
+            rows = list(store.client.search(
+                search_text="*",
+                filter=flt,
+                select=[INDEX_ID_FIELD],
+                top=_DELETE_BATCH,
+            ))
+            if not rows:
+                break
+            ids = [r[INDEX_ID_FIELD] for r in rows]
+            store.client.delete_documents(documents=[{INDEX_ID_FIELD: i} for i in ids])
+            logger.info(
+                "Deleted stale chunks",
+                extra={"doc_id": doc_id, "count": len(ids)},
+            )
+            if len(rows) < _DELETE_BATCH:
+                # Fetched fewer than the batch size: no more pages exist.
+                break
     else:
+        # Chroma: get() returns all matching IDs in one call; no pagination needed.
         ids = store.get(
             where={"$and": [{"document_id": doc_id}, {"version": {"$ne": keep_version}}]}
         )["ids"]
-    if ids:
-        store.delete(ids=ids)
+        if ids:
+            store.delete(ids=ids)
