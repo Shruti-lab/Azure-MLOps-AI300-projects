@@ -25,7 +25,7 @@ class DocumentInfo(BaseModel):
     """What the API returns for a document."""
     doc_id: str
     file_name: str
-    status: Literal["uploaded","processing","ready","failed"]
+    status: DocumentStatus
     version: str
 
 
