@@ -44,9 +44,14 @@ class Settings(BaseSettings):
         # azure_search_api_key is optional: when empty, the app uses managed identity
         # (DefaultAzureCredential) for Azure AI Search once deployed on Azure.
         required = (
-            ["azure_openai_endpoint", "azure_openai_api_key", "azure_openai_api_version",
-             "azure_openai_chat_deployment", "azure_openai_embedding_deployment",
-             "azure_search_endpoint"]
+            [
+                "azure_openai_endpoint",
+                "azure_openai_api_key",
+                "azure_openai_api_version",
+                "azure_openai_chat_deployment",
+                "azure_openai_embedding_deployment",
+                "azure_search_endpoint",
+            ]
             if self.is_production
             else ["groq_api_key", "groq_chat_model"]
         )
@@ -57,8 +62,12 @@ class Settings(BaseSettings):
                 value = value.get_secret_value()
             if not value:
                 missing.append(field)
-        if missing:  # only raise after checking ALL fields; never expose values, names only
-            raise ValueError(f"Missing settings for '{self.environment}': {', '.join(missing)}")
+        if (
+            missing
+        ):  # only raise after checking ALL fields; never expose values, names only
+            raise ValueError(
+                f"Missing settings for '{self.environment}': {', '.join(missing)}"
+            )
         return self
 
 
