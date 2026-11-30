@@ -150,10 +150,7 @@ mark the old version inactive so search does not return stale content.
 
 ## Query Flow
 
-1. The client sends a question to the query Function.
-2. The Function validates the request with a Pydantic `BaseModel`.
-3. Azure OpenAI creates a query embedding.
-4. Azure AI Search performs hybrid search and returns the best chunks.
+4. Azure AI Search performs vector search and returns the best chunks.
 5. A relevance threshold decides whether there is enough evidence.
 6. If evidence is insufficient, the API returns a refusal instead of guessing.
 7. Otherwise, the Function sends the question and retrieved chunks to the chat
