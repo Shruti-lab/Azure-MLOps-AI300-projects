@@ -57,6 +57,7 @@ class Settings(BaseSettings):
                 value = value.get_secret_value()
             if not value:
                 missing.append(field)
+        if missing:  # only raise after checking ALL fields; never expose values, names only
             raise ValueError(f"Missing settings for '{self.environment}': {', '.join(missing)}")
         return self
 

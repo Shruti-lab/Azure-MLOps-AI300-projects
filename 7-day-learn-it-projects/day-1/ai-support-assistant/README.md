@@ -44,6 +44,7 @@ Set the required configuration before starting the application:
 ```bash
 export ADMIN_EMAIL=admin@example.com
 ```
+Rest refer to .env.example to set the environment variables.
 
 ## Run
 
