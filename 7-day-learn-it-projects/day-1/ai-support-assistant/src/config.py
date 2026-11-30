@@ -50,8 +50,13 @@ class Settings(BaseSettings):
             if self.is_production
             else ["groq_api_key", "groq_chat_model"]
         )
-        missing = [f for f in required if not getattr(self, f)]
-        if missing:  # names only, never values
+        missing = []
+        for field in required:
+            value = getattr(self, field)
+            if isinstance(value, SecretStr):
+                value = value.get_secret_value()
+            if not value:
+                missing.append(field)
             raise ValueError(f"Missing settings for '{self.environment}': {', '.join(missing)}")
         return self
 
