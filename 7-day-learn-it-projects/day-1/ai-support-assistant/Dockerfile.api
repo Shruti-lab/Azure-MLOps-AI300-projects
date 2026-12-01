@@ -1,0 +1,53 @@
+# ── stage 1: install dependencies ────────────────────────────────────────────
+# python:3.13-slim is an actively maintained Debian-based minimal image.
+# It is the smallest official Python image that includes pip.
+FROM python:3.13-slim AS builder
+
+WORKDIR /build
+
+# Install OS packages needed to compile native wheels (e.g. chromadb, onnxruntime).
+# --no-install-recommends keeps the layer small.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+
+# ── stage 2: runtime image ────────────────────────────────────────────────────
+FROM python:3.13-slim AS runtime
+
+# Non-root user for the process — required by security policy.
+RUN useradd -m -u 1001 appuser
+
+WORKDIR /app
+
+# Copy installed packages from the builder stage.
+COPY --from=builder /install /usr/local
+
+# Copy application source.
+# docs/ and prompts/ are included so the container can ingest documents
+# at startup without needing an external volume in dev.
+COPY src/        src/
+COPY docs/       docs/
+COPY prompts/    prompts/
+
+# vector_store/ is NOT copied — it is generated at runtime and should be
+# a mounted volume (see docker-compose.yml) so it survives restarts.
+
+# Give the non-root user ownership of the app directory.
+RUN chown -R appuser:appuser /app
+USER 1001
+
+# Uvicorn binds to localhost inside the container.
+# Docker Compose maps it to 0.0.0.0 on the host via the `ports` mapping.
+EXPOSE 8000
+
+# PYTHONPATH lets Python find the `src` package as `src.module`.
+# PYTHONUNBUFFERED ensures log lines appear immediately in `docker logs`.
+ENV PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1
+
+CMD ["uvicorn", "src.main:app", "--host", "127.0.0.1", "--port", "8000"]

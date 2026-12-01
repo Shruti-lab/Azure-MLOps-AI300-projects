@@ -1,0 +1,150 @@
+HYDRAULIC PRESS REPAIR MANUAL
+Model: HP-3 Series (100T, 150T, 200T)
+Manufacturer: Bharat Industrial Equipment Ltd
+Version: 3.2 | Last Updated: January 2025
+
+===========================================================================
+SAFETY WARNINGS
+===========================================================================
+
+DANGER — Hydraulic pressure can reach 250 bar on the HP-3 series.
+Always bleed the system to zero pressure before opening any hydraulic line.
+Never work under a raised ram without locking the ram lock pin in place.
+Electrical isolation must be confirmed with a lockout-tagout procedure
+before accessing the motor or control panel.
+
+===========================================================================
+SECTION 1 — FAULT CODES AND MEANINGS
+===========================================================================
+
+E01  — Low hydraulic oil pressure. Oil level below MIN mark, or pump worn.
+E02  — Hydraulic oil temperature above 75°C. Cooler blocked or fan failed.
+E03  — Pressure relief valve open. System overpressure; check load limits.
+E04  — Ram seal leak detected. Oil visible around ram shaft.
+E05  — Motor overload. Check for mechanical binding or single-phase supply.
+E06  — Proximity sensor fault. Upper or lower limit switch not responding.
+E07  — Filter bypass valve open. Oil filter blocked; replace immediately.
+E08  — Emergency stop activated. Reset and inspect the trigger cause.
+
+===========================================================================
+SECTION 2 — SYMPTOM DIAGNOSIS
+===========================================================================
+
+SYMPTOM: Grinding noise when press reaches 80 bar
+-------------------------------------------------
+Most likely cause: Worn main pump gear teeth or cavitation in the suction line.
+Secondary cause: Low oil viscosity or contaminated oil.
+
+Step 1. Stop the press and release pressure to zero.
+Step 2. Check oil level. If below MIN, top up with ISO VG 46 hydraulic oil.
+Step 3. Check suction strainer for blockage. Clean or replace if clogged.
+Step 4. Listen with an isolation stethoscope. Grinding from pump housing
+        confirms gear wear. Replace the pump assembly (Part No. BP3-PUMP-01).
+Step 5. If noise is from the motor mount, check and retighten mounting bolts
+        to 45 Nm. Worn motor bearings will need motor replacement.
+Step 6. After repair, run a no-load cycle at 40 bar for 5 minutes to prime.
+
+SYMPTOM: Oil temperature warning light on (E02)
+-----------------------------------------------
+Most likely cause: Cooler fins blocked by dust, common in foundry environments.
+Secondary cause: Oil cooler fan motor failed, or low oil level causing overwork.
+
+Step 1. Stop the press and allow oil to cool below 50°C (check temp gauge).
+Step 2. Inspect the cooler fins at the rear of the machine.
+        Clean with compressed air at 2 bar maximum (wear eye protection).
+Step 3. Check the fan blade spins freely by hand with power isolated.
+        If stiff or seized, replace the fan motor (Part No. BP3-FAN-02).
+Step 4. Check oil level. Low oil causes the pump to work harder and overheat.
+Step 5. If the problem recurs within one shift, flush and replace the oil.
+        Use ISO VG 46 up to 25°C ambient, ISO VG 68 above 35°C ambient.
+
+SYMPTOM: Press ram moves slowly or stops mid-stroke
+----------------------------------------------------
+Most likely cause: Internal seal wear on the main cylinder.
+Secondary cause: Pump wear reducing flow, or directional valve sticking.
+
+Step 1. Record pressure at full extension on the gauge. Below 150 bar
+        with rated load indicates pump wear. Replace pump.
+Step 2. If pressure is nominal but movement is slow, check the flow
+        control valve setting. Turn clockwise to increase flow.
+Step 3. If ram drifts down when at rest with no load, the check valve
+        inside the cylinder is passing fluid. Replace cylinder seals
+        (Kit Part No. BP3-SEAL-KIT-03). Requires full cylinder removal.
+Step 4. Directional valve sticking: apply 24VDC to the solenoid terminals
+        directly (with system depressurised). If the spool does not move,
+        replace the directional valve (Part No. BP3-DVAL-04).
+
+SYMPTOM: Press will not start, E05 motor overload
+--------------------------------------------------
+Step 1. Check all three phases are present at the main isolator.
+        Single-phase supply will trigger E05 immediately at startup.
+Step 2. Reset the thermal overload relay inside the control panel.
+        Allow 10 minutes for it to cool before resetting.
+Step 3. If E05 reappears within 30 seconds of restart, the motor windings
+        may be shorting. Measure insulation resistance; must be >1 MΩ.
+Step 4. Check for mechanical binding: attempt to turn the pump coupling by
+        hand with power isolated. It should turn with moderate hand effort.
+        Seized bearing will require pump replacement.
+
+===========================================================================
+SECTION 3 — PREVENTIVE MAINTENANCE SCHEDULE
+===========================================================================
+
+Daily (operator):
+  - Check oil level. Top up if below MIN mark.
+  - Inspect for visible oil leaks around ram and hose connections.
+  - Confirm E-stop function before first press cycle.
+
+Weekly (maintenance technician):
+  - Clean cooler fins with compressed air.
+  - Check all hydraulic hose connections for weeping.
+  - Lubricate guide pillars with light machine oil.
+
+Monthly (certified technician):
+  - Replace oil filter (Part No. BP3-FILT-05) or when E07 appears.
+  - Check pressure relief valve setting with a calibrated gauge.
+    Set point: 180 bar for 100T model, 220 bar for 150T and 200T.
+  - Inspect ram seal for seepage; replace seal kit if oil is visible.
+
+Annual (service engineer):
+  - Drain and replace hydraulic oil. Volume: 60 L for 100T, 85 L for 150T.
+  - Inspect pump gear wear; replace if backlash exceeds 0.3 mm.
+  - Electrical insulation test on motor windings.
+  - Calibrate pressure gauges against a master reference.
+
+===========================================================================
+SECTION 4 — SPARE PARTS AND REORDER INFORMATION
+===========================================================================
+
+Part No.        Description                           Lead Time
+BP3-PUMP-01     Main hydraulic pump assembly          3–5 working days
+BP3-FAN-02      Oil cooler fan motor 230V 50Hz        1–2 working days
+BP3-SEAL-KIT-03 Ram cylinder seal kit (100T/150T)     In stock
+BP3-DVAL-04     4/3 directional valve 24VDC           2–4 working days
+BP3-FILT-05     Return line filter element (10 micron) In stock
+
+For spare parts contact:
+Phone: +91-20-4567-8900 (Pune head office, Mon–Sat 8am–6pm IST)
+Email: spares@bharatindustrial.in
+Minimum order: single units accepted.
+
+===========================================================================
+SECTION 5 — WARRANTY INFORMATION
+===========================================================================
+
+Standard warranty: 2 years from invoice date on all HP-3 series presses.
+Extended warranty (5 years): available if annual service is carried out by
+a Bharat Industrial authorised service centre and service records are filed.
+
+WARRANTY IS VOID if:
+- Oil type other than ISO VG 46 or ISO VG 68 is used.
+- Pressure relief valve setting exceeds factory set point.
+- Repairs are carried out by uncertified personnel and not documented.
+- Machine is operated beyond rated tonnage.
+
+To log a warranty claim:
+1. Note the machine serial number (plate on the left-hand column).
+2. Describe the fault and the error code shown.
+3. Call +91-20-4567-8901 or email warranty@bharatindustrial.in.
+4. A service engineer will be on-site within 48 hours in Maharashtra.
+   For other states, allow 72 hours.
