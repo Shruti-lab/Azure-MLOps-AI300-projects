@@ -22,9 +22,12 @@ from typing import Any
 
 from deepeval.models.base_model import DeepEvalBaseLLM
 
+from src.config import settings
+
+
 # ── Groq LLM judge ────────────────────────────────────────────────────────────
 
-_DEFAULT_JUDGE_MODEL = "llama-3.3-70b-versatile"
+_DEFAULT_JUDGE_MODEL = settings.llm_judge_model
 
 
 class GroqJudge(DeepEvalBaseLLM):
@@ -89,7 +92,9 @@ class RefusalMetric:
 
     def measure(self, test_case: Any) -> float:
         answer_lower = (test_case.actual_output or "").lower()
-        sufficient = getattr(test_case, "sufficient_evidence", True)
+        # Read from metadata dict — the Pydantic-safe way to store custom fields
+        # on an LLMTestCase (see conftest.py for why direct attribute assignment fails).
+        sufficient = (test_case.metadata or {}).get("sufficient_evidence", True)
 
         if sufficient:
             self.score = 0.0

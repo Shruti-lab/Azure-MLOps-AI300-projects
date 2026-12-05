@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr | None = None
     groq_chat_model: str | None = None
     groq_audio_model: str | None = None
+    llm_judge_model: str | None = None
     local_embedding_model: str = "BAAI/bge-small-en-v1.5"
 
     # production (Azure)

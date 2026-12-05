@@ -25,7 +25,7 @@ Environment variables required
 -------------------------------
     GROQ_API_KEY       — used by GroqJudge
     GROQ_CHAT_MODEL    — model for the assistant  (set in .env)
-    GROQ_EVAL_MODEL    — model for the judge      (defaults to llama-3.3-70b-versatile)
+    LLM_JUDGE_MODEL    — model for the judge      (set in .env)
     API_BASE_URL       — defaults to http://127.0.0.1:8000
 """
 
@@ -60,7 +60,16 @@ def _call_api(question: str) -> dict[str, Any]:
 
 
 def _build_test_case(case: dict[str, Any]) -> LLMTestCase:
-    """Call the API and wrap the result in an LLMTestCase."""
+    """Call the API and wrap the result in an LLMTestCase.
+
+    Why metadata?
+    LLMTestCase is a Pydantic model with strict field validation — assigning
+    arbitrary attributes after construction (tc.sufficient_evidence = ...) raises
+        ValueError: "LLMTestCase" object has no field "sufficient_evidence"
+    The official solution from DeepEval docs is to use the built-in `metadata`
+    dict field, which accepts any key-value pairs without Pydantic complaints.
+    Our custom RefusalMetric and the fixture filters read from tc.metadata.
+    """
     result = _call_api(case["question"])
 
     # retrieval_context: the snippet text from each source reference.
@@ -71,17 +80,26 @@ def _build_test_case(case: dict[str, Any]) -> LLMTestCase:
         # so context-based metrics score 0 rather than erroring.
         context = [""]
 
-    tc = LLMTestCase(
+    return LLMTestCase(
         input=case["question"],
         actual_output=result["answer"],
         expected_output=case["expected_output"],
         retrieval_context=context,
+        name=case["id"],           # used by DeepEval dashboard; also our stable ID
+        tags=[case["category"]],   # surfaces the category in DeepEval's UI
+        metadata={
+            # Store our custom fields here — the only Pydantic-safe way to attach
+            # extra data that is not a standard LLMTestCase field.
+            "sufficient_evidence": result.get("sufficient_evidence", True),
+            "should_refuse": case["should_refuse"],
+        },
     )
-    # Attach extra attributes that our custom metrics read.
-    tc.sufficient_evidence = result.get("sufficient_evidence", True)
-    tc.case_id = case["id"]
-    tc.should_refuse = case["should_refuse"]
-    return tc
+
+
+# ── helpers for fixtures ───────────────────────────────────────────────────────
+
+def _is_refusal(tc: LLMTestCase) -> bool:
+    return bool((tc.metadata or {}).get("should_refuse", False))
 
 
 # ── Session-scoped fixtures ────────────────────────────────────────────────────
@@ -99,9 +117,9 @@ def all_test_cases(golden_cases: list[dict]) -> list[LLMTestCase]:
 
 @pytest.fixture(scope="session")
 def answerable_cases(all_test_cases: list[LLMTestCase]) -> list[LLMTestCase]:
-    return [tc for tc in all_test_cases if not tc.should_refuse]
+    return [tc for tc in all_test_cases if not _is_refusal(tc)]
 
 
 @pytest.fixture(scope="session")
 def refusal_cases(all_test_cases: list[LLMTestCase]) -> list[LLMTestCase]:
-    return [tc for tc in all_test_cases if tc.should_refuse]
+    return [tc for tc in all_test_cases if _is_refusal(tc)]
