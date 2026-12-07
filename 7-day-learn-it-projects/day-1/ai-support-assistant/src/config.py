@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 150
     top_k: int = 4
-    relevance_threshold: float = 0.3
+    relevance_threshold: float = 0.6
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
