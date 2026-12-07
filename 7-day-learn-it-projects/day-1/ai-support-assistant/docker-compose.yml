@@ -1,0 +1,60 @@
+services:
+
+  # ── FastAPI backend ────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    # Override the default CMD so uvicorn listens on all container interfaces.
+    # (The Dockerfile uses 127.0.0.1 for local runs; here Docker handles isolation.)
+    command: >
+      uvicorn src.main:app
+      --host 0.0.0.0
+      --port 8000
+      --workers 1
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # These override .env values when running in Docker.
+      # Set ENVIRONMENT=production here when connecting to real Azure resources.
+      ENVIRONMENT: dev
+      VECTOR_STORE_DIR: /data/vector_store
+      DOCS_DIR: /app/docs
+      PROMPTS_DIR: /app/prompts
+    volumes:
+      # Persist the vector store and registry between container restarts.
+      - vector_store:/data/vector_store
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s   # FastEmbed downloads the model on first start
+
+  # ── Streamlit frontend ────────────────────────────────────────────────────
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    command: >
+      streamlit run src/app_ui.py
+      --server.address 0.0.0.0
+      --server.port 8501
+      --server.headless true
+    ports:
+      - "8501:8501"
+    environment:
+      # The UI reaches the API over the Docker Compose internal network by
+      # service name. Never expose the raw API URL to the browser.
+      API_BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  vector_store:
+    # Named volume: data persists across `docker compose down` / `up` cycles.
+    # To wipe it and re-ingest from scratch: docker volume rm <project>_vector_store

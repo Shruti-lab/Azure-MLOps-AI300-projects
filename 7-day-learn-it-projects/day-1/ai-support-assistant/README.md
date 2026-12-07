@@ -5,6 +5,14 @@ and Python troubleshooting documents. The assistant retrieves relevant document
 content before answering and refuses questions when the collection does not
 provide enough evidence.
 
+## Check the project architecture, its components, and their interactions
+I used Archify and Claude Code to generate the architecture and flow diagram. After cloning the project, open **.archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html**.
+
+Or run the following command in linux in this directory to open the html file:
+```bash
+xdg-open .archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html
+```
+
 ## Milestone 1
 
 The first working slice will:

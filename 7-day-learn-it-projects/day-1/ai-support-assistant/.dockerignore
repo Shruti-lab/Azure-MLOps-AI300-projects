@@ -1,0 +1,72 @@
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Docker files (prevents cache invalidation when editing Dockerfiles)
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Not needed files in docker container
+AZURE_ARCHITECTURE.md
+AZURE_STEPS.md
+rough/
+rough.py
+my_learning.md
+example.txt
+TESTING_RESULTS.md
+.archify/
+
+# Temporary generated
+vector_store/
+
+# Secrets & local environment variables
+.env
+.env.*
+*.pem
+*.key
+*.crt
+secrets/
+
+# Dependencies (install these inside the container instead)
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+vendor/
+target/
+
+# Build outputs & caches
+dist/
+build/
+.next/
+.nuxt/
+coverage/
+.cache/
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+tmp/
+temp/
+
+# IDE & OS metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Documentation & tests
+README.md
+LICENSE
+# docs/ is intentionally NOT excluded: the api container copies it for ingestion.
+tests/
+__tests__/
+*.test.js
+*.spec.js

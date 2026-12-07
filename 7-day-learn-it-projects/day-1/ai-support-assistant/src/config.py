@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     # dev (Groq chat + local embeddings)
     groq_api_key: SecretStr | None = None
     groq_chat_model: str | None = None
+    groq_audio_model: str | None = None
+    llm_judge_model: str | None = None
     local_embedding_model: str = "BAAI/bge-small-en-v1.5"
 
     # production (Azure)
@@ -31,7 +33,7 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 150
     top_k: int = 4
-    relevance_threshold: float = 0.3
+    relevance_threshold: float = 0.6
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
@@ -44,9 +46,14 @@ class Settings(BaseSettings):
         # azure_search_api_key is optional: when empty, the app uses managed identity
         # (DefaultAzureCredential) for Azure AI Search once deployed on Azure.
         required = (
-            ["azure_openai_endpoint", "azure_openai_api_key", "azure_openai_api_version",
-             "azure_openai_chat_deployment", "azure_openai_embedding_deployment",
-             "azure_search_endpoint"]
+            [
+                "azure_openai_endpoint",
+                "azure_openai_api_key",
+                "azure_openai_api_version",
+                "azure_openai_chat_deployment",
+                "azure_openai_embedding_deployment",
+                "azure_search_endpoint",
+            ]
             if self.is_production
             else ["groq_api_key", "groq_chat_model"]
         )
@@ -57,8 +64,12 @@ class Settings(BaseSettings):
                 value = value.get_secret_value()
             if not value:
                 missing.append(field)
-        if missing:  # only raise after checking ALL fields; never expose values, names only
-            raise ValueError(f"Missing settings for '{self.environment}': {', '.join(missing)}")
+        if (
+            missing
+        ):  # only raise after checking ALL fields; never expose values, names only
+            raise ValueError(
+                f"Missing settings for '{self.environment}': {', '.join(missing)}"
+            )
         return self
 
 

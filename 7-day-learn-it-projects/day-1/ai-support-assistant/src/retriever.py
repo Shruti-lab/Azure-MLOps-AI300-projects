@@ -7,7 +7,7 @@ in providers.py.
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 
@@ -41,7 +41,9 @@ class RetrievedChunk:
 @lru_cache
 def get_registry() -> DocumentRegistry:
     # one registry per environment: dev (Chroma) and production (Azure) are separate stores
-    return DocumentRegistry(Path(settings.vector_store_dir) / settings.environment / "registry.json")
+    return DocumentRegistry(
+        Path(settings.vector_store_dir) / settings.environment / "registry.json"
+    )
 
 
 # ---------- 1. load ----------
@@ -98,7 +100,9 @@ def ingest_documents() -> dict[str, str]:
             continue
 
         relative_path = file_path.name
-        doc_id = create_doc_id(file_path.name)   # includes extension: guide.md != guide.txt
+        doc_id = create_doc_id(
+            file_path.name
+        )  # includes extension: guide.md != guide.txt
         version = compute_version(file_path)
 
         if not registry.needs_ingest(doc_id, version):
@@ -111,7 +115,7 @@ def ingest_documents() -> dict[str, str]:
             path=relative_path,
             version=version,
             status="uploaded",
-            uploaded_at=datetime.now(timezone.utc),
+            uploaded_at=datetime.now(UTC),
         )
         record.mark("processing")
         registry.upsert(record)
@@ -134,7 +138,7 @@ def ingest_documents() -> dict[str, str]:
             results[doc_id] = "ready"
 
         except Exception:
-            logger.error("Ingestion failed", extra={"doc_id": doc_id}, exc_info=True)
+            logger.exception("Ingestion failed", extra={"doc_id": doc_id})
             # Roll back: remove any new-version chunks that were written before the
             # failure. This prevents incomplete content from being returned by queries.
             if chunk_ids:
@@ -143,10 +147,9 @@ def ingest_documents() -> dict[str, str]:
                 except Exception:
                     # Log the rollback failure separately; the original error is still
                     # propagated via the outer except.
-                    logger.error(
+                    logger.exception(
                         "Chunk rollback failed; manual cleanup may be needed",
                         extra={"doc_id": doc_id, "chunk_count": len(chunk_ids)},
-                        exc_info=True,
                     )
             record.mark("failed", "Document processing failed")
             results[doc_id] = "failed"
