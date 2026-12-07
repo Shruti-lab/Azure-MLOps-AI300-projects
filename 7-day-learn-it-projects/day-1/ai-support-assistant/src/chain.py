@@ -35,7 +35,7 @@ def answer_question(question: str) -> QueryResponse:
             seen.add(c.doc_id)
             sources.append(
                 SourceRef(
-                    doc_id=c.doc_id, file_name=c.file_name, snippet=c.content[:200]
+                    doc_id=c.doc_id, file_name=c.file_name, snippet=c.content
                 )
             )
     return QueryResponse(answer=answer, sources=sources, sufficient_evidence=True)
