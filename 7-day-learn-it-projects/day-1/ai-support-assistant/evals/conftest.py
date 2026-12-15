@@ -92,6 +92,7 @@ def _build_test_case(case: dict[str, Any]) -> LLMTestCase:
             # extra data that is not a standard LLMTestCase field.
             "sufficient_evidence": result.get("sufficient_evidence", True),
             "should_refuse": case["should_refuse"],
+            "cited_files": [s["file_name"] for s in result.get("sources", [])],
         },
     )
 

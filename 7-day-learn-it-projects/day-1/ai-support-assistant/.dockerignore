@@ -17,6 +17,12 @@ my_learning.md
 example.txt
 TESTING_RESULTS.md
 .archify/
+PLATFORM.md
+.deepeval/
+.mypy_cache/
+.ruff_cache/
+evals/
+outreach/
 
 # Temporary generated
 vector_store/

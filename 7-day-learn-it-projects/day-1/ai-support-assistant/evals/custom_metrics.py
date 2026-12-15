@@ -42,7 +42,7 @@ class GroqJudge(DeepEvalBaseLLM):
     def load_model(self) -> Any:
         from groq import Groq
 
-return Groq(api_key=settings.groq_api_key.get_secret_value())
+        return Groq(api_key=settings.groq_api_key.get_secret_value())
 
     def generate(self, prompt: str) -> str:
         client = self.load_model()

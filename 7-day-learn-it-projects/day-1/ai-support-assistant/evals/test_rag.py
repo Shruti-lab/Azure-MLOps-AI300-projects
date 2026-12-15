@@ -173,10 +173,12 @@ class TestSourceCoverage:
         failures = []
         for tc in answerable_cases:
             expected = self._EXPECTED_SOURCES.get(tc.name, [])
-            # retrieval_context holds the snippet texts; we look for the filename
-            # in the actual_output since SourceRef.file_name is included there
-            # via the chain's context formatting.
-            cited = tc.actual_output or ""
+            # retrieval_context holds the snippet texts; filenames live only in
+            # the structured sources[] field of the API response, which we stored
+            # in tc.metadata["cited_files"] in conftest.py. Checking the LLM's
+            # prose (actual_output) for filenames was wrong — the LLM never writes
+            # filenames into its answer text.
+            cited = (tc.metadata or {}).get("cited_files", [])
             missing = [src for src in expected if src not in cited]
             if missing:
                 failures.append(f"{tc.name}: missing sources {missing}")

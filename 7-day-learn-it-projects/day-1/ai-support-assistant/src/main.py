@@ -8,6 +8,7 @@ from src.chain import answer_question
 from src.config import settings
 from src.db.schema import DocumentInfo, QueryRequest, QueryResponse
 from src.retriever import get_registry, ingest_documents
+from prometheus_fastapi_instrumentator import Instrumentator
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s"
@@ -15,9 +16,13 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting in '%s' environment", settings.environment)
+    
+    Instrumentator().instrument(app).expose(app)
+
     results = ingest_documents()  # idempotent: unchanged files are skipped
     logger.info("Ingestion finished: %s", results)
     yield
