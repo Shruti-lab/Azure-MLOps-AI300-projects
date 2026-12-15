@@ -8,8 +8,9 @@ Usage:
 import sys
 from pathlib import Path
 
-EXAMPLE = Path("../.env.example")
-ENV     = Path("../.env")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+EXAMPLE = PROJECT_ROOT / ".env.example"
+ENV = PROJECT_ROOT / ".env"
 
 
 def _keys(path: Path) -> set[str]:

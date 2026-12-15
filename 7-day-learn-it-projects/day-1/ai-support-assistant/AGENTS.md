@@ -31,7 +31,6 @@ GROQ_CHAT_MODEL=llama-3.3-70b-versatile
 RELEVANCE_THRESHOLD=0.6
 # LLM_JUDGE_MODEL referenced in custom_metrics.py — must exist in config.py
 
-⚠️ OPEN BUG: custom_metrics.py line 30 references settings.llm_judge_model but that field does not exist in src/config.py. This will crash on import of the eval suite. Fix: add llm_judge_model: str = "llama-3.3-70b-versatile" to Settings in config.py, or change custom_metrics.py to use os.environ.get("GROQ_EVAL_MODEL", "llama-3.3-70b-versatile") directly.
 
 Discoveries
 Technical

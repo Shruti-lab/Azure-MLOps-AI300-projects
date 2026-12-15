@@ -11,9 +11,9 @@ class Settings(BaseSettings):
 
     # dev (Groq chat + local embeddings)
     groq_api_key: SecretStr | None = None
-    groq_chat_model: str | None = None
-    groq_audio_model: str | None = None
-    llm_judge_model: str | None = None
+    groq_chat_model: str | None = "openai/gpt-oss-120b"
+    groq_audio_model: str | None = "whisper-large-v3-turbo"
+    llm_judge_model: str | None = "openai/gpt-oss-120b"
     local_embedding_model: str = "BAAI/bge-small-en-v1.5"
 
     # production (Azure)
