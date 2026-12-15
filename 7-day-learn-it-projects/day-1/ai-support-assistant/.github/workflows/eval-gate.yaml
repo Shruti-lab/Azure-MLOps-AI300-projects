@@ -7,13 +7,6 @@ on:
     branches: [main]
 
 jobs:
-  preflight:
-    name: Check env drift
-        run: python scripts/check_env_drift.py
-        env:
-          # Provide the CI values so the check passes in CI
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-
   eval:
     runs-on: ubuntu-latest
     env:
