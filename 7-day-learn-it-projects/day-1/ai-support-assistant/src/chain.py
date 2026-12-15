@@ -22,14 +22,12 @@ def _chain():
 
 
 def answer_question(question: str) -> QueryResponse:
+    QUERY_COUNTER.inc()  # every query, answered or refused
     chunks = retrieve(question)
+    CHUNKS_RETRIEVED.observe(len(chunks))
     if not chunks:  # no evidence: don't even call the LLM
         REFUSAL_COUNTER.inc()
         return QueryResponse(answer=REFUSAL, sources=[], sufficient_evidence=False)
-    else:
-        QUERY_COUNTER.inc()
-
-    
 
     context = "\n\n".join(f"[{c.file_name}]\n{c.content}" for c in chunks)
     answer = _chain().invoke({"context": context, "question": question})
@@ -45,5 +43,4 @@ def answer_question(question: str) -> QueryResponse:
                     doc_id=c.doc_id, file_name=c.file_name, snippet=c.content
                 )
             )
-    CHUNKS_RETRIEVED.observe(len(chunks))
     return QueryResponse(answer=answer, sources=sources, sufficient_evidence=True)

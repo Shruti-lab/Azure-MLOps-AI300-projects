@@ -1,4 +1,4 @@
-from prometheus_client import Counter, Histogram, Gauge
+from prometheus_client import Counter, Histogram
 
 RETRIEVAL_SCORE = Histogram(
     "rag_retrieval_cosine_score",
@@ -11,7 +11,7 @@ REFUSAL_COUNTER = Counter(
 )
 QUERY_COUNTER = Counter(
     "rag_query_total",
-    "Total queries answered",
+    "Total queries received (answered + refused)",
 )
 CHUNKS_RETRIEVED = Histogram(
     "rag_chunks_retrieved",

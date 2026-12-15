@@ -35,7 +35,11 @@ class Settings(BaseSettings):
     top_k: int = 4
     relevance_threshold: float = 0.6
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    # extra="ignore": .env also holds keys read by other tools (e.g. CONFIDENT_API_KEY
+    # for DeepEval), which are not app settings.
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
 
     @property
     def is_production(self) -> bool:

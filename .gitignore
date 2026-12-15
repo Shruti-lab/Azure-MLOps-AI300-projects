@@ -12,6 +12,9 @@ rough.py
 my_learning.md
 example.txt
 
+.vscode
+.bob
+
 # Distribution / packaging
 .Python
 build/

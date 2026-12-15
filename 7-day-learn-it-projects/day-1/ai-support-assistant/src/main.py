@@ -20,15 +20,14 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting in '%s' environment", settings.environment)
-    
-    Instrumentator().instrument(app).expose(app)
-
     results = ingest_documents()  # idempotent: unchanged files are skipped
     logger.info("Ingestion finished: %s", results)
     yield
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
+# Must run before the app starts: middleware cannot be added inside lifespan.
+Instrumentator().instrument(app).expose(app)
 router = APIRouter(prefix="/assistant/v1")
 
 
