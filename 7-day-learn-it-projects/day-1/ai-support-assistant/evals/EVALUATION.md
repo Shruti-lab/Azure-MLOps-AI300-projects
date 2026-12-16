@@ -13,9 +13,7 @@ Yes! You have both options — CLI output and a browser-based UI.
 
 When you run:
 
-```bash
-deepeval test run test_chatbot.py
-```
+deepeval test run evals/test_rag.py
 
 Results are printed directly in the terminal, showing pass rate, passed/failed counts, and evaluation cost.
 
