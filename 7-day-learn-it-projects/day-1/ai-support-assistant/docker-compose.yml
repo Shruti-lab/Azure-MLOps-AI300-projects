@@ -54,12 +54,36 @@ services:
       api:
         condition: service_healthy
   
+  # ── Eval exporter: latest DeepEval run -> Prometheus metrics ──────────────
+  # Reads Confident AI's REST API when CONFIDENT_API_KEY is set and the plan
+  # allows it; otherwise falls back to the local .deepeval/ run file.
+  eval-exporter:
+    build:
+      context: .
+      dockerfile: Dockerfile.api   # same dependency set as the api image
+    command: ["python", "/app/monitoring/eval_exporter.py"]
+    environment:
+      # Container-internal bind: Prometheus reaches it over the compose network.
+      # No host port is published.
+      EVAL_EXPORTER_HOST: 0.0.0.0
+      EVAL_EXPORTER_LOCAL_RUN_FILE: /data/deepeval/.latest_run_full.json
+      # Interpolated from your shell / .env; empty means "use the local file".
+      CONFIDENT_API_KEY: ${CONFIDENT_API_KEY:-}
+    volumes:
+      - ./monitoring/eval_exporter.py:/app/monitoring/eval_exporter.py:ro
+      - ./.deepeval:/data/deepeval:ro
+    read_only: true
+    cap_drop:
+      - ALL
+
   prometheus:
     image: prom/prometheus:v2.52.0
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
       - "9090:9090"
+    depends_on:
+      - eval-exporter
 
   grafana:
     image: grafana/grafana:10.4.2
