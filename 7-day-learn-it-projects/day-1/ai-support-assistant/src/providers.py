@@ -118,8 +118,13 @@ def _verify_search_index(credential, expected_dims: int) -> None:
         ) from None
 
     fields = {f.name: f for f in index.fields}
-    required = [INDEX_ID_FIELD, INDEX_CONTENT_FIELD, INDEX_VECTOR_FIELD,
-                INDEX_METADATA_FIELD, *INDEX_EXTRA_FIELDS]
+    required = [
+        INDEX_ID_FIELD,
+        INDEX_CONTENT_FIELD,
+        INDEX_VECTOR_FIELD,
+        INDEX_METADATA_FIELD,
+        *INDEX_EXTRA_FIELDS,
+    ]
     missing = [n for n in required if n not in fields]
     if missing:
         raise RuntimeError(
@@ -143,7 +148,11 @@ def _build_azure_store(embeddings: Embeddings) -> VectorStore:
     from langchain_azure_ai.vectorstores.azuresearch import AzureSearch
 
     # API key if given (local use). Otherwise managed identity via DefaultAzureCredential (Azure).
-    key = settings.azure_search_api_key.get_secret_value() if settings.azure_search_api_key else None
+    key = (
+        settings.azure_search_api_key.get_secret_value()
+        if settings.azure_search_api_key
+        else None
+    )
     if key:
         credential = AzureKeyCredential(key)
     else:
@@ -152,7 +161,7 @@ def _build_azure_store(embeddings: Embeddings) -> VectorStore:
         credential = DefaultAzureCredential()
 
     dims = len(embeddings.embed_query("dimension check"))
-    _verify_search_index(credential, dims)    # raises if the index is missing or wrong
+    _verify_search_index(credential, dims)  # raises if the index is missing or wrong
 
     # LangChain reads its field names from these env vars when the store is constructed.
     os.environ["AZURESEARCH_FIELDS_ID"] = INDEX_ID_FIELD
@@ -166,9 +175,13 @@ def _build_azure_store(embeddings: Embeddings) -> VectorStore:
     fields = [
         SimpleField(name=INDEX_ID_FIELD, type=string, key=True),
         SimpleField(name=INDEX_CONTENT_FIELD, type=string),
-        SearchField(name=INDEX_VECTOR_FIELD, type="Collection(Edm.Single)",
-                    searchable=True, vector_search_dimensions=dims,
-                    vector_search_profile_name="unused-index-already-exists"),
+        SearchField(
+            name=INDEX_VECTOR_FIELD,
+            type="Collection(Edm.Single)",
+            searchable=True,
+            vector_search_dimensions=dims,
+            vector_search_profile_name="unused-index-already-exists",
+        ),
         SimpleField(name=INDEX_METADATA_FIELD, type=string),
         *[SimpleField(name=n, type=string) for n in INDEX_EXTRA_FIELDS],
     ]
@@ -214,17 +227,55 @@ def _odata(value: str) -> str:
     return value.replace("'", "''")
 
 
+_DELETE_BATCH = 500  # chunks deleted per Azure Search round-trip
+
+
 def delete_stale_versions(doc_id: str, keep_version: str) -> None:
-    """Remove chunks of older versions of one document (called AFTER the new version is stored)."""
+    """Remove ALL chunks of older versions of one document.
+
+    Why batch + re-search instead of a single top=1000 call:
+    - Azure AI Search's `top` parameter caps the TOTAL results returned.
+      A document with more than `top` chunks in old versions would leave the
+      excess stale chunks in the index permanently.
+    - We delete in small batches and re-search after each batch.  If a delete
+      call fails partway through, the next iteration finds and retries exactly
+      the remaining stale records rather than skipping them.
+    - Memory stays bounded: we never accumulate all IDs before deleting.
+    """
     store = get_vectorstore()
     if settings.is_production:
-        flt = f"document_id eq '{_odata(doc_id)}' and version ne '{_odata(keep_version)}'"
-        rows = store.client.search(search_text="*", filter=flt,
-                                   select=[INDEX_ID_FIELD], top=1000)
-        ids = [r[INDEX_ID_FIELD] for r in rows]
+        flt = (
+            f"document_id eq '{_odata(doc_id)}' and version ne '{_odata(keep_version)}'"
+        )
+        while True:
+            # Fetch one batch of stale IDs.  No `top` limit across iterations:
+            # each call returns at most _DELETE_BATCH rows; the loop continues
+            # until a call returns nothing.
+            rows = list(
+                store.client.search(
+                    search_text="*",
+                    filter=flt,
+                    select=[INDEX_ID_FIELD],
+                    top=_DELETE_BATCH,
+                )
+            )
+            if not rows:
+                break
+            ids = [r[INDEX_ID_FIELD] for r in rows]
+            store.client.delete_documents(documents=[{INDEX_ID_FIELD: i} for i in ids])
+            logger.info(
+                "Deleted stale chunks",
+                extra={"doc_id": doc_id, "count": len(ids)},
+            )
+            if len(rows) < _DELETE_BATCH:
+                # Fetched fewer than the batch size: no more pages exist.
+                break
     else:
+        # Chroma: get() returns all matching IDs in one call; no pagination needed.
         ids = store.get(
-            where={"$and": [{"document_id": doc_id}, {"version": {"$ne": keep_version}}]}
+            where={
+                "$and": [{"document_id": doc_id}, {"version": {"$ne": keep_version}}]
+            }
         )["ids"]
-    if ids:
-        store.delete(ids=ids)
+        if ids:
+            store.delete(ids=ids)

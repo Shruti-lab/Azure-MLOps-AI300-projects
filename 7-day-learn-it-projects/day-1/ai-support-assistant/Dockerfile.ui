@@ -1,0 +1,44 @@
+# ── stage 1: install dependencies ────────────────────────────────────────────
+FROM python:3.13-slim AS builder
+
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# The UI only needs streamlit and httpx; install just those to keep the image small.
+# If you later add imports from src/ (e.g. shared Pydantic schemas), switch to the
+# full requirements.txt instead.
+RUN pip install --no-cache-dir --prefix=/install \
+        "streamlit==1.66.1" \
+        "httpx==0.28.1" \
+        "pydantic==2.14.2"
+
+
+# ── stage 2: runtime image ────────────────────────────────────────────────────
+FROM python:3.13-slim AS runtime
+
+RUN useradd -m -u 1001 appuser
+
+WORKDIR /app
+
+COPY --from=builder /install /usr/local
+
+# Only the UI source file is needed; no docs, no vector_store.
+COPY src/app_ui.py src/app_ui.py
+
+RUN chown -R appuser:appuser /app
+USER 1001
+
+EXPOSE 8501
+
+ENV PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1
+
+# Streamlit binds to localhost inside the container.
+# --server.headless=true disables the browser-open prompt.
+CMD ["streamlit", "run", "src/app_ui.py", \
+     "--server.address", "127.0.0.1", \
+     "--server.port", "8501", \
+     "--server.headless", "true"]

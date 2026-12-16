@@ -1,0 +1,153 @@
+FIELD TECHNICIAN ROSTER AND DISPATCH GUIDE
+AI Support Assistant — Field Service Operations
+Version: 1.0 | Updated: January 2025
+Region covered: Maharashtra, Karnataka, Gujarat
+
+===========================================================================
+HOW TO BOOK A TECHNICIAN
+===========================================================================
+
+Standard booking (non-urgent):
+  Call the dispatch desk: +91-20-4567-8910 (Mon–Sat 8am–7pm IST)
+  Email: dispatch@bharatindustrial.in
+  Response time: technician on-site within 24 hours in Pune/Mumbai;
+                 48 hours in other Maharashtra districts.
+
+Emergency booking (machine completely down, production stopped):
+  Call the 24/7 emergency line: +91-20-4567-8911
+  State: machine model, fault code, your location, and your name.
+  Emergency response target: 4 hours for Pune/Mumbai, 8 hours for other zones.
+
+Warranty jobs:
+  Do NOT book through dispatch. Call the warranty desk: +91-20-4567-8901.
+  A warranty call number will be assigned; share it with the technician on arrival.
+
+===========================================================================
+TECHNICIAN SKILLS MATRIX
+===========================================================================
+
+Each technician is certified for specific machine families.
+Book the correct skill to avoid a re-visit.
+
+Skill Code   Covers
+HYD-1        All hydraulic press faults (HP-3 series, HP-5 series, VP-2 series)
+HYD-2        Hydraulic system commissioning and pressure calibration only
+ELEC-1       Electrical faults: motor, control panel, sensor, PLC
+ELEC-2       High-voltage isolation and motor rewinding only
+MECH-1       Mechanical overhaul: gears, shafts, bearings, frames
+MECH-2       Preventive maintenance and lubrication only
+CNC-1        CNC press brakes and servo-driven presses (SP-7, SP-9 series)
+WELD-1       Welding and structural repair on press frames
+
+A single technician often holds multiple skill codes.
+When you describe the fault, the assistant will suggest the required skill code.
+
+===========================================================================
+CURRENT TECHNICIAN AVAILABILITY — MAHARASHTRA ZONE
+(Updated daily by 7am; refresh if reading after noon)
+===========================================================================
+
+ID    Name               Base City   Skills          Status
+T-01  Rajesh Patil       Pune        HYD-1, ELEC-1   Available
+T-02  Meena Kulkarni     Pune        HYD-1, MECH-1   On job until 2pm
+T-03  Santosh More       Mumbai      HYD-1, HYD-2    Available
+T-04  Deepak Jadhav      Nashik      ELEC-1, ELEC-2  Available
+T-05  Priya Desai        Pune        CNC-1, ELEC-1   Available
+T-06  Arvind Sharma      Aurangabad  HYD-1, MECH-1   Available
+T-07  Kavita Nair        Mumbai      MECH-1, MECH-2  On leave until 06 Feb
+
+===========================================================================
+CURRENT TECHNICIAN AVAILABILITY — KARNATAKA ZONE
+===========================================================================
+
+ID    Name               Base City   Skills          Status
+T-10  Suresh Rao         Bangalore   HYD-1, ELEC-1   Available
+T-11  Nanda Kumar        Mysore      MECH-1, HYD-1   Available
+T-12  Fatima Begum       Hubli       ELEC-1, CNC-1   On job until 5pm
+
+===========================================================================
+CURRENT TECHNICIAN AVAILABILITY — GUJARAT ZONE
+===========================================================================
+
+ID    Name               Base City   Skills          Status
+T-20  Hitesh Patel       Ahmedabad   HYD-1, MECH-1   Available
+T-21  Disha Mehta        Surat       ELEC-1, ELEC-2  On job until 11am
+
+===========================================================================
+DISPATCH RULES AND PRIORITIES
+===========================================================================
+
+Priority 1 — Safety hazard (oil leak under pressure, electrical spark,
+             structural crack): call emergency line immediately; do not
+             attempt to operate the machine.
+
+Priority 2 — Production stopped (machine completely non-functional):
+             book emergency line; target 4–8 hours response.
+
+Priority 3 — Degraded performance (press is slow, noisy, or showing a
+             fault code but still running): book standard; 24–48 hours.
+
+Priority 4 — Preventive maintenance: book standard; schedule with the
+             customer's downtime window.
+
+Match rules:
+  - Always match the technician's skill code to the fault type.
+  - Prefer the nearest available technician to minimise travel time.
+  - For warranty jobs, only T-01, T-02, T-03, T-10, and T-20 are
+    currently authorised warranty service engineers.
+  - Two technicians are required for any job involving the press ram
+    removal (cylinder seal replacement, ram shaft replacement).
+
+===========================================================================
+WHAT TO HAVE READY WHEN A TECHNICIAN ARRIVES
+===========================================================================
+
+1. Machine serial number (plate on left-hand column of the press).
+2. The fault code shown on the display (e.g. E02, E04).
+3. A written description of when the fault first appeared and
+   what the machine was doing at the time.
+4. The last service record (date and work carried out).
+5. For warranty jobs: original invoice or warranty certificate.
+6. Isolate the machine from the power supply before the technician begins.
+   The technician will confirm isolation before starting work.
+
+===========================================================================
+BOOKING CONFIRMATION AND ESCALATION
+===========================================================================
+
+After a booking is made you will receive:
+  - An SMS with the technician name, estimated arrival time, and job ID.
+  - A WhatsApp message if your number is registered on our portal.
+
+If the technician has not arrived within the agreed window:
+  - Call dispatch: +91-20-4567-8910 and quote your job ID.
+  - If no response within 30 minutes, escalate to the zone manager:
+    Maharashtra: Vikram Joshi — +91-98-2200-0011
+    Karnataka:   Anjali Murthy — +91-98-4400-0022
+    Gujarat:     Mahesh Thakur — +91-99-7800-0033
+
+===========================================================================
+FREQUENTLY ASKED QUESTIONS
+===========================================================================
+
+Q: Can I repair the machine myself and still keep the warranty?
+A: Minor operator tasks (topping up oil, cleaning filters) are permitted.
+   Any repair involving hydraulic lines, the pump, the motor, or the
+   control panel must be carried out by a certified technician and
+   documented, or the warranty becomes void.
+
+Q: How long does a typical pump replacement take?
+A: 3 to 4 hours for a trained technician on the HP-3 series.
+
+Q: Can parts be ordered without a service call?
+A: Yes. Call spares on +91-20-4567-8900 or email spares@bharatindustrial.in.
+   Some parts require a service call for safe installation.
+
+Q: What if the same fault recurs within 30 days of a repair?
+A: This is covered under our repair guarantee. Call the warranty desk
+   (+91-20-4567-8901) and quote the original job ID. No additional charge.
+
+Q: Is there a service contract option?
+A: Yes. Annual Maintenance Contracts (AMC) cover all preventive maintenance
+   visits and reduce emergency call-out costs by 40%. Contact your regional
+   sales representative for pricing.

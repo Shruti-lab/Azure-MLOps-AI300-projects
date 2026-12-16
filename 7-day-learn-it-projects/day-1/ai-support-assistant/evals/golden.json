@@ -1,0 +1,90 @@
+[
+  {
+    "id": "grinding-80bar",
+    "question": "My hydraulic press is making a grinding noise when it reaches 80 bar and the oil temperature light is on. What should I check?",
+    "expected_output": "The grinding noise at 80 bar most likely indicates worn main pump gear teeth or cavitation in the suction line. Steps: stop and release pressure, check oil level and top up with ISO VG 46 if below MIN, check and clean the suction strainer, use a stethoscope to confirm grinding from the pump housing, and replace the pump assembly (BP3-PUMP-01) if confirmed. The oil temperature warning (E02) suggests the cooler fins may be blocked; clean them with compressed air at max 2 bar and check the fan motor (BP3-FAN-02).",
+    "expected_sources": ["hydraulic_press_repair_manual.txt"],
+    "should_refuse": false,
+    "category": "fault_diagnosis"
+  },
+  {
+    "id": "fault-code-e02",
+    "question": "Press 3 shows fault code E02. What does that mean and what do I do?",
+    "expected_output": "E02 means hydraulic oil temperature is above 75°C. The most likely cause is blocked cooler fins, common in foundry environments. Stop the press, let oil cool below 50°C, clean cooler fins with compressed air at 2 bar, check the fan motor rotates freely (replace BP3-FAN-02 if seized), and check oil level. If the problem recurs within one shift, flush and replace the oil using ISO VG 46 or ISO VG 68 depending on ambient temperature.",
+    "expected_sources": ["hydraulic_press_repair_manual.txt"],
+    "should_refuse": false,
+    "category": "fault_code"
+  },
+  {
+    "id": "slow-ram-hp3",
+    "question": "The ram on our HP-3 100T is moving very slowly. How do I diagnose this?",
+    "expected_output": "Record pressure at full extension. Below 150 bar with rated load indicates pump wear requiring pump replacement. If pressure is nominal but movement is slow, check the flow control valve and turn it clockwise to increase flow. If the ram drifts down at rest, the check valve is passing fluid and cylinder seals need replacing (Kit BP3-SEAL-KIT-03). Also check the directional valve solenoid — if the spool does not move when energised with 24VDC, replace the directional valve (BP3-DVAL-04).",
+    "expected_sources": ["hydraulic_press_repair_manual.txt"],
+    "should_refuse": false,
+    "category": "fault_diagnosis"
+  },
+  {
+    "id": "oil-filter-interval",
+    "question": "How often should I replace the oil filter on the HP-3 series?",
+    "expected_output": "Replace the oil filter (Part No. BP3-FILT-05) monthly as part of the certified technician maintenance schedule, or immediately when fault code E07 appears (filter bypass valve open).",
+    "expected_sources": ["hydraulic_press_repair_manual.txt"],
+    "should_refuse": false,
+    "category": "maintenance"
+  },
+  {
+    "id": "e05-no-start",
+    "question": "The press will not start and shows E05. What could cause this?",
+    "expected_output": "E05 is a motor overload fault. Check all three phases are present at the main isolator (single-phase supply triggers E05 immediately). Reset the thermal overload relay in the control panel and allow 10 minutes to cool. If E05 returns within 30 seconds, measure motor insulation resistance (must be above 1 MΩ) to check for shorted windings. Also check for mechanical binding by trying to turn the pump coupling by hand with power isolated — a seized bearing requires pump replacement.",
+    "expected_sources": ["hydraulic_press_repair_manual.txt"],
+    "should_refuse": false,
+    "category": "fault_code"
+  },
+  {
+    "id": "technician-pune",
+    "question": "Who is the nearest available hydraulic technician in Pune?",
+    "expected_output": "In Pune, Rajesh Patil (T-01, skills HYD-1 and ELEC-1) is currently available. Meena Kulkarni (T-02, skills HYD-1 and MECH-1) is on a job until 2pm. Book through the dispatch desk at +91-20-4567-8910.",
+    "expected_sources": ["technician_roster_and_dispatch.txt"],
+    "should_refuse": false,
+    "category": "dispatch"
+  },
+  {
+    "id": "emergency-booking",
+    "question": "I need to book an emergency technician for a machine that is completely down. What number do I call?",
+    "expected_output": "For a machine that is completely down (production stopped), call the 24/7 emergency line: +91-20-4567-8911. State the machine model, fault code, your location, and your name. The emergency response target is 4 hours for Pune and Mumbai, and 8 hours for other zones.",
+    "expected_sources": ["technician_roster_and_dispatch.txt"],
+    "should_refuse": false,
+    "category": "dispatch"
+  },
+  {
+    "id": "warranty-oil-condition",
+    "question": "My warranty might be void because I used different oil. What are the warranty conditions?",
+    "expected_output": "The standard warranty on HP-3 series presses is 2 years from invoice date. The warranty is void if oil other than ISO VG 46 or ISO VG 68 is used, if the pressure relief valve setting exceeds the factory set point, if repairs are carried out by uncertified personnel without documentation, or if the machine is operated beyond rated tonnage. To log a warranty claim, call +91-20-4567-8901 or email warranty@bharatindustrial.in.",
+    "expected_sources": ["hydraulic_press_repair_manual.txt"],
+    "should_refuse": false,
+    "category": "warranty"
+  },
+  {
+    "id": "refuse-car-oil",
+    "question": "What is the best brand of motor oil for a car?",
+    "expected_output": "I don't know based on the available documents.",
+    "expected_sources": [],
+    "should_refuse": true,
+    "category": "refusal"
+  },
+  {
+    "id": "refuse-plc-programming",
+    "question": "How do I program a PLC from scratch?",
+    "expected_output": "I don't know based on the available documents.",
+    "expected_sources": [],
+    "should_refuse": true,
+    "category": "refusal"
+  },
+  {
+    "id": "refuse-press-price",
+    "question": "What is the price of a new HP-3 press?",
+    "expected_output": "I don't know based on the available documents.",
+    "expected_sources": [],
+    "should_refuse": true,
+    "category": "refusal"
+  }
+]

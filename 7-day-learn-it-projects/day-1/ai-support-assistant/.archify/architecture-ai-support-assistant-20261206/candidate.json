@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": { "mode": "auto" },
+  "meta": {
+    "title": "AI Support Assistant — RAG Architecture",
+    "output": ".archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {
+      "url": "https://github.com/Shruti-lab/Azure-MLOps-AI300-projects",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "d1fdba3c81a174d59b4d0945ac9841501a9d688a"
+    }
+  },
+  "components": [
+    { "id": "user", "type": "external", "label": "User", "sublabel": "Field technician · browser", "icon": "person", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/app_ui.py", "label": "chat + voice input" }] },
+    { "id": "ui", "type": "frontend", "label": "Streamlit UI", "sublabel": "src/app_ui.py · :8501", "icon": "frontend", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/app_ui.py", "label": "frontend" }] },
+    { "id": "api", "type": "backend", "label": "FastAPI API", "sublabel": "src/main.py · :8000", "icon": "backend", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/main.py", "line": 35, "label": "REST endpoints" }] },
+    { "id": "chain", "type": "backend", "label": "RAG Chain", "sublabel": "src/chain.py · answer or refuse", "icon": "backend", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/chain.py", "label": "grounded answer / refusal" }] },
+    { "id": "retriever", "type": "backend", "label": "Retriever", "sublabel": "src/retriever.py · load/split/index/retrieve", "icon": "backend", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/retriever.py", "label": "ingest + retrieve" }] },
+    { "id": "registry", "type": "database", "label": "Document Registry", "sublabel": "registry.json + FileLock", "icon": "database", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/db/models.py", "label": "status lifecycle" }] },
+    { "id": "vectorstore", "type": "database", "label": "Vector Store", "sublabel": "Chroma (dev) / Azure AI Search (prod)", "icon": "database", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/providers.py", "line": 198, "label": "get_vectorstore" }] },
+    { "id": "chatmodel", "type": "cloud", "label": "Chat Model", "sublabel": "Groq (dev) / Azure OpenAI (prod)", "icon": "cloud", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/providers.py", "line": 76, "label": "get_chat_model" }] },
+    { "id": "embeddings", "type": "cloud", "label": "Embeddings", "sublabel": "FastEmbed (dev) / Azure OpenAI (prod)", "icon": "cloud", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/providers.py", "line": 57, "label": "get_embeddings" }] },
+    { "id": "whisper", "type": "external", "label": "Groq Whisper", "sublabel": "voice transcription (dev)", "icon": "external", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/main.py", "line": 36, "label": "/transcribe" }] },
+    { "id": "docs", "type": "external", "label": "Troubleshooting Docs", "sublabel": "docs/ · trusted source files", "icon": "external", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/docs/", "label": "source documents" }] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Client / browser", "wraps": ["user"] },
+    { "kind": "region", "label": "Application (Python / Docker)", "wraps": ["ui", "api", "chain", "retriever"] },
+    { "kind": "region", "label": "Persistence", "wraps": ["registry", "vectorstore"] }
+  ],
+  "connections": [
+    { "id": "user-asks", "from": "user", "to": "ui", "label": "ask question / voice", "variant": "emphasis" },
+    { "id": "ui-to-api", "from": "ui", "to": "api", "label": "POST /assistant/v1/query", "variant": "emphasis" },
+    { "id": "api-to-chain", "from": "api", "to": "chain", "label": "answer_question()" },
+    { "id": "chain-to-retriever", "from": "chain", "to": "retriever", "label": "retrieve(question)" },
+    { "id": "retrieve-search", "from": "retriever", "to": "vectorstore", "label": "similarity search" },
+    { "id": "chain-to-llm", "from": "chain", "to": "chatmodel", "label": "generate answer from context" },
+    { "id": "chain-returns", "from": "chain", "to": "api", "label": "QueryResponse", "fromSide": "bottom", "toSide": "bottom" },
+    { "id": "api-returns", "from": "api", "to": "ui", "label": "JSON answer + sources", "fromSide": "bottom", "toSide": "bottom" },
+    { "id": "ui-renders", "from": "ui", "to": "user", "label": "render answer + sources", "fromSide": "bottom", "toSide": "right" },
+    { "id": "ingest-docs", "from": "retriever", "to": "docs", "label": "load docs/ (startup)", "variant": "dashed" },
+    { "id": "ingest-embed", "from": "retriever", "to": "embeddings", "label": "embed chunks", "variant": "dashed" },
+    { "id": "ingest-write", "from": "retriever", "to": "vectorstore", "label": "write chunks", "variant": "dashed" },
+    { "id": "ingest-registry", "from": "retriever", "to": "registry", "label": "track doc status", "variant": "dashed" },
+    { "id": "voice-to", "from": "ui", "to": "whisper", "label": "POST /transcribe", "variant": "dashed" },
+    { "id": "voice-back", "from": "whisper", "to": "ui", "label": "transcript", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Runtime swap (dev → production)", "items": [ "Dev: Groq chat + FastEmbed local embeddings + Chroma vector store", "Production: Azure OpenAI chat + embeddings + Azure AI Search index", "Managed identity (DefaultAzureCredential) on Azure; no secrets in code" ] },
+    { "dot": "cyan", "title": "Evidence gate & refusal", "items": [ "Cosine similarity threshold (RELEVANCE_THRESHOLD) decides 'enough evidence'", "No relevant chunks → refusal without calling the LLM", "Every answer cites source document(s)" ] },
+    { "dot": "rose", "title": "Security & boundaries", "items": [ "safe_doc_path blocks ../ path traversal on docs", "Audio validated by type and 25 MB size limit", "Secrets in .env / Key Vault; never logged", "App calls services; User never reaches Azure directly" ] },
+    { "dot": "violet", "title": "Document lifecycle", "items": [ "uploaded → processing → ready (or failed on error)", "Idempotent ingest: unchanged files skipped", "Failed ingest rolls back new chunks; old version still serves" ] }
+  ]
+}
