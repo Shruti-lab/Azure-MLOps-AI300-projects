@@ -36,8 +36,13 @@ def _to_info(r) -> DocumentInfo:
         doc_id=r.doc_id, file_name=r.file_name, status=r.status, version=r.version
     )
 
+MAX_AUDIO_BYTES = 25 * 1024 * 1024  # Groq's hard limit
+
+
 @router.post("/transcribe")
-async def transcribe(audio: UploadFile = File(...)) -> dict[str, str]:
+def transcribe(  # sync def: FastAPI runs it in a threadpool (blocking Groq call)
+    audio: UploadFile = File(...),
+) -> dict[str, str]:
     """Transcribe spoken audio to text using Groq's Whisper API (free tier).
 
     Accepts webm, mp3, wav, m4a, ogg — any format Groq Whisper supports.
@@ -50,8 +55,12 @@ async def transcribe(audio: UploadFile = File(...)) -> dict[str, str]:
     if audio.content_type and audio.content_type not in _ALLOWED_TYPES:
         raise HTTPException(status_code=415, detail="Unsupported audio format")
 
-    data = await audio.read()
-    if len(data) > 25 * 1024 * 1024:   # Groq's hard limit
+    # Starlette spools large uploads to disk; check the known size before reading
+    # the whole file into memory.
+    if audio.size is not None and audio.size > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio too large (25 MB max)")
+    data = audio.file.read(MAX_AUDIO_BYTES + 1)
+    if len(data) > MAX_AUDIO_BYTES:
         raise HTTPException(status_code=413, detail="Audio too large (25 MB max)")
 
     try:

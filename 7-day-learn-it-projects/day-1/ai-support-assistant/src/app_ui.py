@@ -14,6 +14,7 @@ This keeps the Groq API key on the server and makes voice a first-class input
 path rather than a bolt-on feature.
 """
 
+import hashlib
 import os
 
 import httpx
@@ -75,33 +76,47 @@ for msg in st.session_state.messages:
 # ── voice input ───────────────────────────────────────────────────────────────
 # st.audio_input() is available from Streamlit 1.33 onwards.
 # It records from the browser microphone and returns a BytesIO object.
+# The transcript goes into an editable box and is only sent on "Send".
+if st.session_state.pop("clear_voice", False):
+    st.session_state.pop("voice_text", None)
+
 audio_value = st.audio_input("🎤 Speak your fault description (optional)")
 
 if audio_value:
-    with st.spinner("Transcribing…"):
-        try:
-            transcript_resp = httpx.post(
-                f"{API_BASE}/assistant/v1/transcribe",
-                files={"audio": ("audio.webm", audio_value.read(), "audio/webm")},
-                timeout=TIMEOUT,
-            )
-            transcript_resp.raise_for_status()
-            transcript = transcript_resp.json()["transcript"]
-            st.info(f"Heard: *{transcript}*")
-            # Store so the user can review/correct before submitting.
-            st.session_state["pending_question"] = transcript
-        except Exception as exc:
-            st.warning(f"Transcription failed: {exc}")
+    audio_bytes = audio_value.getvalue()
+    digest = hashlib.sha256(audio_bytes).hexdigest()
+    # st.audio_input keeps its value across reruns: transcribe each recording once
+    # so the user's edits are not overwritten.
+    if st.session_state.get("last_audio") != digest:
+        with st.spinner("Transcribing…"):
+            try:
+                transcript_resp = httpx.post(
+                    f"{API_BASE}/assistant/v1/transcribe",
+                    files={"audio": ("audio.webm", audio_bytes, "audio/webm")},
+                    timeout=TIMEOUT,
+                )
+                transcript_resp.raise_for_status()
+                st.session_state["voice_text"] = transcript_resp.json()["transcript"]
+                st.session_state["last_audio"] = digest
+            except Exception as exc:
+                st.warning(f"Transcription failed: {exc}")
+
+prompt = None
+if "voice_text" in st.session_state:
+    with st.form("voice_review"):
+        edited = st.text_area("Review or edit the transcript", key="voice_text")
+        if st.form_submit_button("Send"):
+            prompt = edited.strip() or None
+            # A widget key can't be deleted in the run that created it: clear next run.
+            st.session_state["clear_voice"] = True
 
 
 # ── text input ────────────────────────────────────────────────────────────────
-# Pre-populate with the voice transcript if one is waiting.
-pending = st.session_state.pop("pending_question", None)
-
-prompt = st.chat_input(
+typed = st.chat_input(
     placeholder="Describe the fault, e.g. 'Press 3 makes a grinding noise at 80 bar'",
     key="chat_input",
-) or pending
+)
+prompt = prompt or typed
 
 if prompt:
     st.session_state.messages.append({"role": "user", "content": prompt})
