@@ -5,6 +5,7 @@ Usage:
     python scripts/check_env_drift.py
     # or in CI: python scripts/check_env_drift.py --ci  (exit 1 on drift)
 """
+
 import sys
 from pathlib import Path
 
@@ -26,7 +27,7 @@ def _keys(path: Path) -> set[str]:
 
 
 example_keys = _keys(EXAMPLE)
-env_keys     = _keys(ENV) if ENV.exists() else set()
+env_keys = _keys(ENV) if ENV.exists() else set()
 
 missing = example_keys - env_keys
 optional_commented = {k for k in example_keys if f"# {k}=" in EXAMPLE.read_text()}

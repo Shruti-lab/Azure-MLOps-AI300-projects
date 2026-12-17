@@ -98,9 +98,7 @@ class RefusalMetric:
 
         if sufficient:
             self.score = 0.0
-            self.reason = (
-                "Assistant returned sufficient_evidence=True for an out-of-scope question."
-            )
+            self.reason = "Assistant returned sufficient_evidence=True for an out-of-scope question."
         elif not any(phrase in answer_lower for phrase in REFUSAL_PHRASES):
             self.score = 0.0
             self.reason = "Answer does not contain a refusal phrase."

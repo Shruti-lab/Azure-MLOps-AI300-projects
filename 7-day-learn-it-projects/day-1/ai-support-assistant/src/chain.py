@@ -8,7 +8,12 @@ from src.config import settings
 from src.db.schema import QueryResponse, SourceRef
 from src.providers import get_chat_model
 from src.retriever import retrieve
-from src.metrics import REFUSAL_COUNTER, QUERY_COUNTER, RETRIEVAL_SCORE, CHUNKS_RETRIEVED
+from src.metrics import (
+    REFUSAL_COUNTER,
+    QUERY_COUNTER,
+    RETRIEVAL_SCORE,
+    CHUNKS_RETRIEVED,
+)
 
 REFUSAL = "I don't know based on the available documents."
 
@@ -39,8 +44,6 @@ def answer_question(question: str) -> QueryResponse:
         if c.doc_id not in seen:
             seen.add(c.doc_id)
             sources.append(
-                SourceRef(
-                    doc_id=c.doc_id, file_name=c.file_name, snippet=c.content
-                )
+                SourceRef(doc_id=c.doc_id, file_name=c.file_name, snippet=c.content)
             )
     return QueryResponse(answer=answer, sources=sources, sufficient_evidence=True)

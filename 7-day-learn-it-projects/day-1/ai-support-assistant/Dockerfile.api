@@ -38,7 +38,7 @@ COPY prompts/    prompts/
 # a mounted volume (see docker-compose.yml) so it survives restarts.
 
 # Give the non-root user ownership of the app directory.
-RUN chown -R appuser:appuser /app
+RUN mkdir -p /data/vector_store && chown -R appuser:appuser /app /data
 USER 1001
 
 # Uvicorn binds to localhost inside the container.

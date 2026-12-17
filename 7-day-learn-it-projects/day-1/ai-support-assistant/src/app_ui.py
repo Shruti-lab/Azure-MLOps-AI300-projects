@@ -21,7 +21,7 @@ import httpx
 import streamlit as st
 
 API_BASE = os.environ.get("API_BASE_URL", "http://localhost:8000")
-TIMEOUT = 60   # Groq Whisper can take a few seconds for longer recordings
+TIMEOUT = 60  # Groq Whisper can take a few seconds for longer recordings
 
 
 # ── page config ──────────────────────────────────────────────────────────────
