@@ -18,8 +18,9 @@ Understand the observability signals: metrics, logs, traces and events.
   logger, message) for startup, ingestion, retrieval scores and failures. Question
   text, document content and API keys are never logged. Not structured JSON yet.
 - **Traces:** not implemented yet.
-- **Events:** not implemented as a separate signal; ingestion and eval outcomes
-  appear as log lines and as `rag_eval_*` metrics.
+- **Events:** alert state changes (firing / resolved) from Grafana alerting are sent
+  to a webhook contact point. Ingestion and eval outcomes appear as log lines and as
+  `rag_eval_*` metrics, not as a separate event stream.
 
 **How is it measured in the application?**
 Understand evaluation methodologies, metrics, thresholds and SLOs.
@@ -36,8 +37,41 @@ Understand evaluation methodologies, metrics, thresholds and SLOs.
 - **RAG evaluation:** 20 DeepEval test cases (answer relevancy ≥ 0.70,
   faithfulness ≥ 0.70, contextual recall ≥ 0.60, plus deterministic refusal and
   source-coverage checks). Latest results are in `TESTING_RESULTS.md`.
-- **SLOs:** the thresholds above are targets only. Formal SLOs over a time window,
-  error-budget burn and alert rules are being added next.
+- **SLOs** (rolling 7 days; see the table below for how each one is alerted):
+
+  | SLO | Target | SLI | Error budget over 7 days |
+  | --- | --- | --- | --- |
+  | Availability | ≥ 99.9% of requests are non-5xx | `1 - 5xx rate / total request rate` | 0.1% of requests, about 10 minutes of full downtime |
+  | Latency | P95 request duration < 2 s | `histogram_quantile(0.95, http_request_duration_highr_seconds_bucket)` | 5% of requests may be slower than 2 s |
+  | Answer quality | Eval pass ratio ≥ 90% on the latest run | `rag_eval_pass_ratio` | Per run, not time-based |
+
+  Refusal rate is shown as a quality signal but is not an SLO: a refusal can be the
+  correct answer to an off-topic question.
+
+  Why 7 days: Prometheus in `docker-compose.yml` keeps the default 15 days of data
+  and has no persistent volume, so a 30-day window cannot be computed. The data is
+  also lost when the Prometheus container is recreated.
+
+- **Alert rules** (Grafana alerting, group `rag-slo`, evaluated every minute,
+  provisioned from `monitoring/grafana/provisioning/alerting/`):
+
+  | Alert | Fires when | For | Severity | Related SLO |
+  | --- | --- | --- | --- | --- |
+  | RAG API down | `up{job="rag-api"}` < 1 | 2 min | critical | Availability |
+  | Availability low | availability < 99% over 5 min (about 10x the budget burn rate) | 5 min | critical | Availability |
+  | P95 latency high | P95 > 2 s | 5 min | warning | Latency |
+  | Eval pass ratio dropped | `rag_eval_pass_ratio` < 0.75 | immediate | warning | Answer quality |
+  | Eval exporter down | `rag_eval_exporter_up` < 1 | 5 min | warning | Answer quality (no data) |
+  | Evals stale | last eval run older than 14 days | immediate | warning | Answer quality (freshness) |
+
+  Notifications go to a webhook contact point (`contact-points.yaml`) through the
+  default notification policy. Files: `alert-rules.yaml`, `contact-points.yaml`,
+  `policies-*.yaml`.
+
+- **Current limits:** there is no panel yet showing 7-day SLO compliance or
+  error-budget remaining. The eval-quality alert fires at 75% while the SLO target
+  is 90%, so the dashboard turns orange (70–90%) before an alert is sent. The
+  dashboard's green availability band is ≥ 99.9%, matching the SLO target.
 - **Release gate:** the `Eval Gate` GitHub Actions workflow runs `pytest evals/` and
   fails the build when evals fail.
 
@@ -50,7 +84,7 @@ Understand the technology stack and how observability is implemented.
 - `monitoring/eval_exporter.py` turns the latest DeepEval run (local file, or the
   Confident AI API when available) into `rag_eval_*` Prometheus metrics.
 - Grafana 10.4.2, provisioned from `monitoring/grafana/provisioning/`, shows the
-  dashboard at http://localhost:3000.
+  dashboard at http://localhost:3000 and runs the alert rules.
 - DeepEval (Groq judge) for evaluation; GitHub Actions for the CI gate; Docker
   Compose to run the API, UI, exporter, Prometheus and Grafana together.
 

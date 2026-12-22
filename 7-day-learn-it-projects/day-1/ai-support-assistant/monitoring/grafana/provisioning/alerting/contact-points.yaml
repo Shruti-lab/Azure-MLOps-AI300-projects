@@ -1,0 +1,10 @@
+apiVersion: 1
+contactPoints:
+    - orgId: 1
+      name: Free-Webhook
+      receivers:
+        - uid: eg82d6ltzve2pb
+          type: webhook
+          settings:
+            url: ${WEBHOOK_URL}
+          disableResolveMessage: false
