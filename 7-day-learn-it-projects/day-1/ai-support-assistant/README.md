@@ -1,9 +1,58 @@
 # AI Support Assistant
 
-An evidence-grounded assistant for questions about a small collection of Azure
-and Python troubleshooting documents. The assistant retrieves relevant document
-content before answering and refuses questions when the collection does not
-provide enough evidence.
+It is a RAG app (FastAPI, retrieval over trusted documents, grounded answers with
+sources, explicit refusals) along with SLI observability (Prometheus metrics and a
+provisioned Grafana dashboard) and RAG evaluation done using DeepEval, whose
+results are exported to Prometheus and gated in CI. The assistant retrieves
+relevant document content before answering and refuses questions when the
+collection does not provide enough evidence.
+
+**What is tracked in the application?**
+Understand the observability signals: metrics, logs, traces and events.
+- **Metrics (implemented):** HTTP request rate, latency histogram and status codes
+  (`prometheus-fastapi-instrumentator`); `rag_query_total`, `rag_refusal_total`,
+  `rag_retrieval_cosine_score` and `rag_chunks_retrieved` from the app; and
+  `rag_eval_*` (pass ratio, per-metric score, last run time, exporter health) from
+  the eval exporter.
+- **Logs (implemented, basic):** Python `logging` to stdout (timestamp, level,
+  logger, message) for startup, ingestion, retrieval scores and failures. Question
+  text, document content and API keys are never logged. Not structured JSON yet.
+- **Traces:** not implemented yet.
+- **Events:** not implemented as a separate signal; ingestion and eval outcomes
+  appear as log lines and as `rag_eval_*` metrics.
+
+**How is it measured in the application?**
+Understand evaluation methodologies, metrics, thresholds and SLOs.
+- **SLIs on the dashboard** (`RAG - SLOs & Evals`), with the colour thresholds set
+  in `rag.json`:
+
+  | SLI | Green | Orange | Red |
+  | --- | --- | --- | --- |
+  | Availability (non-5xx share) | ≥ 99.9% | 99–99.9% | < 99% |
+  | P95 latency | < 2 s | 2–5 s | > 5 s |
+  | Refusal rate (quality signal) | < 30% | 30–50% | > 50% |
+  | Eval pass ratio (latest run) | ≥ 90% | 70–90% | < 70% |
+
+- **RAG evaluation:** 20 DeepEval test cases (answer relevancy ≥ 0.70,
+  faithfulness ≥ 0.70, contextual recall ≥ 0.60, plus deterministic refusal and
+  source-coverage checks). Latest results are in `TESTING_RESULTS.md`.
+- **SLOs:** the thresholds above are targets only. Formal SLOs over a time window,
+  error-budget burn and alert rules are being added next.
+- **Release gate:** the `Eval Gate` GitHub Actions workflow runs `pytest evals/` and
+  fails the build when evals fail.
+
+**What tools are used for the above?**
+Understand the technology stack and how observability is implemented.
+- FastAPI + `prometheus-fastapi-instrumentator` and `prometheus_client` expose
+  `/metrics` (custom counters and histograms in `src/metrics.py`).
+- Prometheus v2.52.0 scrapes the API every 15 s and the eval exporter every 60 s
+  (`monitoring/prometheus.yml`).
+- `monitoring/eval_exporter.py` turns the latest DeepEval run (local file, or the
+  Confident AI API when available) into `rag_eval_*` Prometheus metrics.
+- Grafana 10.4.2, provisioned from `monitoring/grafana/provisioning/`, shows the
+  dashboard at http://localhost:3000.
+- DeepEval (Groq judge) for evaluation; GitHub Actions for the CI gate; Docker
+  Compose to run the API, UI, exporter, Prometheus and Grafana together.
 
 ## Check the project architecture, its components, and their interactions
 I used Archify and Claude Code to generate the architecture and flow diagram. After cloning the project, open **.archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html**.

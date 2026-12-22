@@ -172,6 +172,15 @@ ENV/
 env.bak/
 venv.bak/
 
+# IDE & OS metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+
 # Spyder project settings
 .spyderproject
 .spyproject
