@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-22T08:56:33.301Z",
+  "specification": {
+    "path": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/candidate.json",
+    "sha256": "0c3b480dde46b23b11681d7728abe88265375b5422c1c7f81fc1a2f850fcd487",
+    "bytes": 9581
+  },
+  "artifact": {
+    "path": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html",
+    "sha256": "9f1f25a8e29f0788bd23c90c6696147033707a1a734f288136f056555db925d0",
+    "bytes": 970091
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "/usr/bin/node-22",
+        "/home/shruti/.claude/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/candidate.json",
+        "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "5d92360a-4ec9-4cdd-baea-bd87182d8ac5",
+        "stage": "render",
+        "type": "architecture",
+        "input": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/candidate.json",
+        "output": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html",
+        "error": "Architecture layout validation failed:\n- [composition/label-route-clearance] showcase architecture label \"POST /assistant/v1/query\" on connections[1] id \"ui-to-api\" \"ui\" -> \"api\" label \"POST /assistant/v1/query\" is 0px from connections[8] id \"voice-to-api\" \"ui\" -> \"api\" label \"POST /transcribe (audio)\" segment 0 [776, 346] -> [776, 370] (label rect [678, 350, 125, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.\n- [composition/label-route-clearance] showcase architecture label \"POST /transcribe (audio)\" on connections[8] id \"voice-to-api\" \"ui\" -> \"api\" label \"POST /transcribe (audio)\" is 0px from connections[1] id \"ui-to-api\" \"ui\" -> \"api\" label \"POST /assistant/v1/query\" segment 0 [733, 346] -> [733, 370] (label rect [721, 350, 125, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+        "diagnostics": [
+          {
+            "code": "composition/label-route-clearance",
+            "severity": "error",
+            "message": "[composition/label-route-clearance] showcase architecture label \"POST /assistant/v1/query\" on connections[1] id \"ui-to-api\" \"ui\" -> \"api\" label \"POST /assistant/v1/query\" is 0px from connections[8] id \"voice-to-api\" \"ui\" -> \"api\" label \"POST /transcribe (audio)\" segment 0 [776, 346] -> [776, 370] (label rect [678, 350, 125, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 1,
+              "id": "ui-to-api",
+              "from": "ui",
+              "to": "api"
+            },
+            "evidence": {
+              "label": "POST /assistant/v1/query",
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 8,
+                "id": "voice-to-api",
+                "from": "ui",
+                "to": "api"
+              },
+              "segmentIndex": 0,
+              "clearancePx": 0,
+              "minimumPx": 4,
+              "labelRect": {
+                "relation": {
+                  "id": "ui-to-api",
+                  "from": "ui",
+                  "to": "api",
+                  "label": "POST /assistant/v1/query",
+                  "variant": "emphasis"
+                },
+                "relationIndex": 1,
+                "label": "POST /assistant/v1/query",
+                "x": 678.35,
+                "y": 350,
+                "width": 125.19999999999999,
+                "height": 14,
+                "lx": 740.95,
+                "ly": 360
+              },
+              "from": [
+                776,
+                346
+              ],
+              "to": [
+                776,
+                370
+              ]
+            },
+            "supportedFixes": [
+              "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+            ]
+          },
+          {
+            "code": "composition/label-route-clearance",
+            "severity": "error",
+            "message": "[composition/label-route-clearance] showcase architecture label \"POST /transcribe (audio)\" on connections[8] id \"voice-to-api\" \"ui\" -> \"api\" label \"POST /transcribe (audio)\" is 0px from connections[1] id \"ui-to-api\" \"ui\" -> \"api\" label \"POST /assistant/v1/query\" segment 0 [733, 346] -> [733, 370] (label rect [721, 350, 125, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 8,
+              "id": "voice-to-api",
+              "from": "ui",
+              "to": "api"
+            },
+            "evidence": {
+              "label": "POST /transcribe (audio)",
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 1,
+                "id": "ui-to-api",
+                "from": "ui",
+                "to": "api"
+              },
+              "segmentIndex": 0,
+              "clearancePx": 0,
+              "minimumPx": 4,
+              "labelRect": {
+                "relation": {
+                  "id": "voice-to-api",
+                  "from": "ui",
+                  "to": "api",
+                  "label": "POST /transcribe (audio)",
+                  "variant": "dashed"
+                },
+                "relationIndex": 8,
+                "label": "POST /transcribe (audio)",
+                "x": 721.4,
+                "y": 350,
+                "width": 125.19999999999999,
+                "height": 14,
+                "lx": 784,
+                "ly": 360
+              },
+              "from": [
+                732.95,
+                346
+              ],
+              "to": [
+                732.95,
+                370
+              ]
+            },
+            "supportedFixes": [
+              "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"POST /assistant/v1/query\" on connections[1] id \"ui-to-api\" \"ui\" -> \"api\" label \"POST /assistant/v1/query\" is 0px from connections[8] id \"voice-to-api\" \"ui\" -> \"api\" label \"POST /transcribe (audio)\" segment 0 [776, 346] -> [776, 370] (label rect [678, 350, 125, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 1,
+        "id": "ui-to-api",
+        "from": "ui",
+        "to": "api"
+      },
+      "evidence": {
+        "label": "POST /assistant/v1/query",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 8,
+          "id": "voice-to-api",
+          "from": "ui",
+          "to": "api"
+        },
+        "segmentIndex": 0,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "ui-to-api",
+            "from": "ui",
+            "to": "api",
+            "label": "POST /assistant/v1/query",
+            "variant": "emphasis"
+          },
+          "relationIndex": 1,
+          "label": "POST /assistant/v1/query",
+          "x": 678.35,
+          "y": 350,
+          "width": 125.19999999999999,
+          "height": 14,
+          "lx": 740.95,
+          "ly": 360
+        },
+        "from": [
+          776,
+          346
+        ],
+        "to": [
+          776,
+          370
+        ]
+      },
+      "supportedFixes": [
+        "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"POST /transcribe (audio)\" on connections[8] id \"voice-to-api\" \"ui\" -> \"api\" label \"POST /transcribe (audio)\" is 0px from connections[1] id \"ui-to-api\" \"ui\" -> \"api\" label \"POST /assistant/v1/query\" segment 0 [733, 346] -> [733, 370] (label rect [721, 350, 125, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 8,
+        "id": "voice-to-api",
+        "from": "ui",
+        "to": "api"
+      },
+      "evidence": {
+        "label": "POST /transcribe (audio)",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 1,
+          "id": "ui-to-api",
+          "from": "ui",
+          "to": "api"
+        },
+        "segmentIndex": 0,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "voice-to-api",
+            "from": "ui",
+            "to": "api",
+            "label": "POST /transcribe (audio)",
+            "variant": "dashed"
+          },
+          "relationIndex": 8,
+          "label": "POST /transcribe (audio)",
+          "x": 721.4,
+          "y": 350,
+          "width": 125.19999999999999,
+          "height": 14,
+          "lx": 784,
+          "ly": 360
+        },
+        "from": [
+          732.95,
+          346
+        ],
+        "to": [
+          732.95,
+          370
+        ]
+      },
+      "supportedFixes": [
+        "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/review-3/ai-support-architecture.finalize.json",
+    "summaryReceipt": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/review-3/ai-support-architecture.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-22T08:57:34.330Z",
+  "durationMs": 61028,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.4.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.4.0",
+    "severity": "normal",
+    "summary": "Ships offline Direct Edit, four hand-drawn presets, Direction 1 icons, .pptx/.excalidraw export, Big-3 layout upgrades, and Kotlin/TS fixes.",
+    "checkedAt": "2026-12-22T08:56:14.916Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.4 → 3.4.0. A previous check at 2026-12-22T08:56:14.916Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.4.0. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
+  }
+}

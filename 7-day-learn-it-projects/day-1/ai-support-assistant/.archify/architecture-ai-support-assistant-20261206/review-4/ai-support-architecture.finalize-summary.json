@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/candidate.json",
+    "sha256": "814231fec20732629e478bab7319101b35872d10be478623f3684fc3ac2a677e",
+    "bytes": 9617
+  },
+  "artifact": {
+    "path": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html",
+    "sha256": "2a18abbe872c188070d87d0a93e1684e173378538a867a553fef07574edf2649",
+    "bytes": 993771
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/review-4/ai-support-architecture.finalize.json",
+    "summaryReceipt": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/review-4/ai-support-architecture.finalize-summary.json",
+    "browserCheckReceipt": "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/review-4/ai-support-architecture.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "944d2e0cc2c567ae5c60a01fc9ef9c57abda29a3",
+    "count": 26
+  },
+  "codeAnalysisOffer": {
+    "action": "offer-code-analysis",
+    "reason": "Archify’s built-in Architecture Diagnosis adds component findings, a radial star map, and a rotatable 3D view of repository dependencies.",
+    "instruction": "Use the referenced pitch once per repository and wait for consent before starting.",
+    "dependencies": "installed",
+    "diagramButton": true,
+    "quality": "showcase",
+    "start": {
+      "argv": [
+        "/usr/bin/node-22",
+        "/home/shruti/.claude/skills/archify/bin/archify.mjs",
+        "start",
+        "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant",
+        "--ir",
+        "/home/shruti/Documents/ML/mlops/azure-mlops/azure-mlops-labs/field-service-rag/field-service-assistant/.archify/architecture-ai-support-assistant-20261206/candidate.json",
+        "--quality",
+        "showcase"
+      ]
+    },
+    "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.4.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.4.0",
+    "severity": "normal",
+    "summary": "Ships offline Direct Edit, four hand-drawn presets, Direction 1 icons, .pptx/.excalidraw export, Big-3 layout upgrades, and Kotlin/TS fixes.",
+    "checkedAt": "2026-12-22T08:56:14.916Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.4 → 3.4.0. A previous check at 2026-12-22T08:56:14.916Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.4.0. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:559015d0ad1e863ad381d6fe42c0b7362a966a5d3ac41b161681603213dfa799"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4674,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 5,
+      "routesOverSuggestedBends": 2,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "chain-to-llm",
+            "from": "chain",
+            "to": "chatmodel",
+            "label": "generate answer from context",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "ingest-docs",
+            "from": "retriever",
+            "to": "docs",
+            "label": "load docs/ (startup)",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            891,
+            693
+          ]
+        },
+        {
+          "left": {
+            "id": "chain-to-llm",
+            "from": "chain",
+            "to": "chatmodel",
+            "label": "generate answer from context",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "ingest-embed",
+            "from": "retriever",
+            "to": "embeddings",
+            "label": "embed chunks",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "point": [
+            891,
+            714
+          ]
+        },
+        {
+          "left": {
+            "id": "api-to-whisper",
+            "from": "api",
+            "to": "whisper",
+            "label": "audio → transcript",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "ingest-docs",
+            "from": "retriever",
+            "to": "docs",
+            "label": "load docs/ (startup)",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "point": [
+            1213,
+            693
+          ]
+        },
+        {
+          "left": {
+            "id": "ingest-registry",
+            "from": "retriever",
+            "to": "registry",
+            "label": "track doc status",
+            "collectionIndex": 13,
+            "artifactIndex": 14
+          },
+          "right": {
+            "id": "terraform-provisions",
+            "from": "terraform",
+            "to": "vectorstore",
+            "label": "provisions AI Search (prod)",
+            "collectionIndex": 20,
+            "artifactIndex": 21
+          },
+          "point": [
+            428,
+            686
+          ]
+        },
+        {
+          "left": {
+            "id": "api-docs",
+            "from": "api",
+            "to": "registry",
+            "label": "GET /docs",
+            "collectionIndex": 14,
+            "artifactIndex": 15
+          },
+          "right": {
+            "id": "terraform-provisions",
+            "from": "terraform",
+            "to": "vectorstore",
+            "label": "provisions AI Search (prod)",
+            "collectionIndex": 20,
+            "artifactIndex": 21
+          },
+          "point": [
+            428,
+            458
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "voice-to-api",
+            "from": "ui",
+            "to": "api",
+            "label": "POST /transcribe (audio)",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "bends": 4,
+          "stretch": 2.58
+        },
+        {
+          "relationship": {
+            "id": "api-to-whisper",
+            "from": "api",
+            "to": "whisper",
+            "label": "audio → transcript",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "bends": 6,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "chain → chatmodel crosses retriever → docs: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "chain → chatmodel crosses retriever → embeddings: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "api → whisper crosses retriever → docs: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "retriever → registry crosses terraform → vectorstore: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "api → registry crosses terraform → vectorstore: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "ui → api needs 4 bends: move node ui or api so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "api → whisper needs 6 bends: move node api or whisper so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

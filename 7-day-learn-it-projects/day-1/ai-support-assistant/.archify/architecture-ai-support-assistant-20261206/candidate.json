@@ -3,34 +3,40 @@
   "diagram_type": "architecture",
   "layout": { "mode": "auto" },
   "meta": {
-    "title": "AI Support Assistant — RAG Architecture",
+    "title": "Field-Service Assistant — RAG Architecture",
     "output": ".archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html",
     "quality_profile": "showcase",
     "locale": "en",
     "repository": {
-      "url": "https://github.com/Shruti-lab/Azure-MLOps-AI300-projects",
+      "url": "https://github.com/Shruti-lab/field-service-assistant",
       "provider": "github",
       "link_mode": "web",
-      "revision": "d1fdba3c81a174d59b4d0945ac9841501a9d688a"
+      "revision": "944d2e0cc2c567ae5c60a01fc9ef9c57abda29a3"
     }
   },
   "components": [
-    { "id": "user", "type": "external", "label": "User", "sublabel": "Field technician · browser", "icon": "person", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/app_ui.py", "label": "chat + voice input" }] },
-    { "id": "ui", "type": "frontend", "label": "Streamlit UI", "sublabel": "src/app_ui.py · :8501", "icon": "frontend", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/app_ui.py", "label": "frontend" }] },
-    { "id": "api", "type": "backend", "label": "FastAPI API", "sublabel": "src/main.py · :8000", "icon": "backend", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/main.py", "line": 35, "label": "REST endpoints" }] },
-    { "id": "chain", "type": "backend", "label": "RAG Chain", "sublabel": "src/chain.py · answer or refuse", "icon": "backend", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/chain.py", "label": "grounded answer / refusal" }] },
-    { "id": "retriever", "type": "backend", "label": "Retriever", "sublabel": "src/retriever.py · load/split/index/retrieve", "icon": "backend", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/retriever.py", "label": "ingest + retrieve" }] },
-    { "id": "registry", "type": "database", "label": "Document Registry", "sublabel": "registry.json + FileLock", "icon": "database", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/db/models.py", "label": "status lifecycle" }] },
-    { "id": "vectorstore", "type": "database", "label": "Vector Store", "sublabel": "Chroma (dev) / Azure AI Search (prod)", "icon": "database", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/providers.py", "line": 198, "label": "get_vectorstore" }] },
-    { "id": "chatmodel", "type": "cloud", "label": "Chat Model", "sublabel": "Groq (dev) / Azure OpenAI (prod)", "icon": "cloud", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/providers.py", "line": 76, "label": "get_chat_model" }] },
-    { "id": "embeddings", "type": "cloud", "label": "Embeddings", "sublabel": "FastEmbed (dev) / Azure OpenAI (prod)", "icon": "cloud", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/providers.py", "line": 57, "label": "get_embeddings" }] },
-    { "id": "whisper", "type": "external", "label": "Groq Whisper", "sublabel": "voice transcription (dev)", "icon": "external", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/src/main.py", "line": 36, "label": "/transcribe" }] },
-    { "id": "docs", "type": "external", "label": "Troubleshooting Docs", "sublabel": "docs/ · trusted source files", "icon": "external", "sources": [{ "path": "7-day-learn-it-projects/day-1/ai-support-assistant/docs/", "label": "source documents" }] }
+    { "id": "user", "type": "external", "label": "Technician", "sublabel": "browser · text or voice", "icon": "person", "sources": [{ "path": "src/app_ui.py", "line": 83, "end_line": 119, "label": "voice + chat input" }] },
+    { "id": "ui", "type": "frontend", "label": "Streamlit UI", "sublabel": "src/app_ui.py · :8501", "icon": "frontend", "sources": [{ "path": "src/app_ui.py", "line": 93, "end_line": 97, "label": "POST /transcribe" }, { "path": "src/app_ui.py", "line": 129, "end_line": 133, "label": "POST /query" }] },
+    { "id": "api", "type": "backend", "label": "FastAPI API", "sublabel": "src/main.py · :8000", "icon": "backend", "sources": [{ "path": "src/main.py", "line": 42, "end_line": 98, "label": "/transcribe + /query" }, { "path": "src/main.py", "line": 101, "end_line": 113, "label": "/docs, /doc/{id}" }, { "path": "src/main.py", "line": 29, "label": "exposes /metrics" }] },
+    { "id": "chain", "type": "backend", "label": "RAG Chain", "sublabel": "src/chain.py · answer or refuse", "icon": "backend", "sources": [{ "path": "src/chain.py", "line": 29, "end_line": 52, "label": "answer_question" }] },
+    { "id": "retriever", "type": "backend", "label": "Retriever", "sublabel": "src/retriever.py · ingest + retrieve", "icon": "backend", "sources": [{ "path": "src/retriever.py", "line": 77, "end_line": 159, "label": "ingest_documents" }, { "path": "src/retriever.py", "line": 163, "end_line": 177, "label": "retrieve" }] },
+    { "id": "registry", "type": "database", "label": "Document Registry", "sublabel": "registry.json + FileLock", "icon": "database", "sources": [{ "path": "src/db/models.py", "line": 81, "label": "DocumentRegistry" }, { "path": "src/retriever.py", "line": 42, "end_line": 46, "label": "per-environment path" }] },
+    { "id": "vectorstore", "type": "database", "label": "Vector Store", "sublabel": "Chroma (dev) / Azure AI Search (prod)", "icon": "database", "sources": [{ "path": "src/providers.py", "line": 199, "end_line": 212, "label": "get_vectorstore" }, { "path": "src/providers.py", "line": 215, "end_line": 223, "label": "similarity_search" }] },
+    { "id": "chatmodel", "type": "cloud", "label": "Chat Model", "sublabel": "Groq (dev) / Azure OpenAI (prod)", "icon": "cloud", "sources": [{ "path": "src/providers.py", "line": 76, "end_line": 97, "label": "get_chat_model" }] },
+    { "id": "embeddings", "type": "cloud", "label": "Embeddings", "sublabel": "FastEmbed (dev) / Azure OpenAI (prod)", "icon": "cloud", "sources": [{ "path": "src/providers.py", "line": 57, "end_line": 71, "label": "get_embeddings" }] },
+    { "id": "whisper", "type": "external", "label": "Groq Whisper", "sublabel": "speech-to-text API", "icon": "external", "sources": [{ "path": "src/main.py", "line": 73, "end_line": 82, "label": "audio.transcriptions.create" }] },
+    { "id": "docs", "type": "external", "label": "Manuals & Roster", "sublabel": "docs/ · .md / .txt files", "icon": "external", "sources": [{ "path": "docs" }] },
+    { "id": "prometheus", "type": "backend", "label": "Prometheus", "sublabel": "scrapes every 15s / 60s", "icon": "backend", "sources": [{ "path": "monitoring/prometheus.yml", "line": 4, "end_line": 15, "label": "scrape jobs" }, { "path": "docker-compose.yml", "line": 79, "end_line": 86, "label": "prometheus service" }] },
+    { "id": "grafana", "type": "frontend", "label": "Grafana", "sublabel": "RAG dashboard · :3000", "icon": "frontend", "sources": [{ "path": "monitoring/grafana/provisioning/datasources/prometheus.yaml", "line": 1, "end_line": 8, "label": "Prometheus datasource" }, { "path": "docker-compose.yml", "line": 88, "end_line": 99, "label": "grafana service" }] },
+    { "id": "exporter", "type": "backend", "label": "Eval Exporter", "sublabel": "monitoring/eval_exporter.py · :9101", "icon": "backend", "sources": [{ "path": "monitoring/eval_exporter.py", "line": 187, "end_line": 204, "label": "load_snapshot" }, { "path": "monitoring/eval_exporter.py", "line": 303, "end_line": 313, "label": "serves /metrics" }] },
+    { "id": "evals", "type": "backend", "label": "DeepEval Suite", "sublabel": "evals/ · pytest · CI release gate", "icon": "backend", "sources": [{ "path": "evals/conftest.py", "line": 52, "end_line": 59, "label": "calls /query" }, { "path": ".github/workflows/eval-gate.yaml", "line": 48, "end_line": 59, "label": "runs suite in CI" }] },
+    { "id": "terraform", "type": "cloud", "label": "Azure Resources", "sublabel": "infra/ · Terraform", "icon": "cloud", "sources": [{ "path": "infra/main.tf", "line": 16, "end_line": 42, "label": "resource group + modules" }] }
   ],
   "boundaries": [
     { "kind": "region", "label": "Client / browser", "wraps": ["user"] },
-    { "kind": "region", "label": "Application (Python / Docker)", "wraps": ["ui", "api", "chain", "retriever"] },
-    { "kind": "region", "label": "Persistence", "wraps": ["registry", "vectorstore"] }
+    { "kind": "region", "label": "Application (Python / Docker Compose)", "wraps": ["ui", "api", "chain", "retriever"] },
+    { "kind": "region", "label": "Persistence", "wraps": ["registry", "vectorstore"] },
+    { "kind": "region", "label": "Monitoring (Docker Compose)", "wraps": ["prometheus", "grafana", "exporter"] }
   ],
   "connections": [
     { "id": "user-asks", "from": "user", "to": "ui", "label": "ask question / voice", "variant": "emphasis" },
@@ -39,20 +45,27 @@
     { "id": "chain-to-retriever", "from": "chain", "to": "retriever", "label": "retrieve(question)" },
     { "id": "retrieve-search", "from": "retriever", "to": "vectorstore", "label": "similarity search" },
     { "id": "chain-to-llm", "from": "chain", "to": "chatmodel", "label": "generate answer from context" },
-    { "id": "chain-returns", "from": "chain", "to": "api", "label": "QueryResponse", "fromSide": "bottom", "toSide": "bottom" },
-    { "id": "api-returns", "from": "api", "to": "ui", "label": "JSON answer + sources", "fromSide": "bottom", "toSide": "bottom" },
-    { "id": "ui-renders", "from": "ui", "to": "user", "label": "render answer + sources", "fromSide": "bottom", "toSide": "right" },
+    { "id": "api-returns", "from": "api", "to": "ui", "label": "answer + sources" },
+    { "id": "ui-renders", "from": "ui", "to": "user", "label": "render answer + sources" },
+    { "id": "voice-to-api", "from": "ui", "to": "api", "label": "POST /transcribe (audio)", "variant": "dashed", "fromSide": "top", "toSide": "top" },
+    { "id": "api-to-whisper", "from": "api", "to": "whisper", "label": "audio → transcript", "variant": "dashed" },
     { "id": "ingest-docs", "from": "retriever", "to": "docs", "label": "load docs/ (startup)", "variant": "dashed" },
     { "id": "ingest-embed", "from": "retriever", "to": "embeddings", "label": "embed chunks", "variant": "dashed" },
     { "id": "ingest-write", "from": "retriever", "to": "vectorstore", "label": "write chunks", "variant": "dashed" },
     { "id": "ingest-registry", "from": "retriever", "to": "registry", "label": "track doc status", "variant": "dashed" },
-    { "id": "voice-to", "from": "ui", "to": "whisper", "label": "POST /transcribe", "variant": "dashed" },
-    { "id": "voice-back", "from": "whisper", "to": "ui", "label": "transcript", "variant": "dashed" }
+    { "id": "api-docs", "from": "api", "to": "registry", "label": "GET /docs", "variant": "dashed" },
+    { "id": "prom-scrapes-api", "from": "prometheus", "to": "api", "label": "scrape /metrics", "variant": "dashed" },
+    { "id": "prom-scrapes-exporter", "from": "prometheus", "to": "exporter", "label": "scrape :9101", "variant": "dashed" },
+    { "id": "grafana-queries", "from": "grafana", "to": "prometheus", "label": "PromQL queries" },
+    { "id": "evals-query", "from": "evals", "to": "api", "label": "POST /query (golden.json)", "variant": "dashed" },
+    { "id": "evals-results", "from": "evals", "to": "exporter", "label": "latest run file", "variant": "dashed" },
+    { "id": "terraform-provisions", "from": "terraform", "to": "vectorstore", "label": "provisions AI Search (prod)", "variant": "dashed" }
   ],
   "cards": [
-    { "dot": "emerald", "title": "Runtime swap (dev → production)", "items": [ "Dev: Groq chat + FastEmbed local embeddings + Chroma vector store", "Production: Azure OpenAI chat + embeddings + Azure AI Search index", "Managed identity (DefaultAzureCredential) on Azure; no secrets in code" ] },
-    { "dot": "cyan", "title": "Evidence gate & refusal", "items": [ "Cosine similarity threshold (RELEVANCE_THRESHOLD) decides 'enough evidence'", "No relevant chunks → refusal without calling the LLM", "Every answer cites source document(s)" ] },
-    { "dot": "rose", "title": "Security & boundaries", "items": [ "safe_doc_path blocks ../ path traversal on docs", "Audio validated by type and 25 MB size limit", "Secrets in .env / Key Vault; never logged", "App calls services; User never reaches Azure directly" ] },
-    { "dot": "violet", "title": "Document lifecycle", "items": [ "uploaded → processing → ready (or failed on error)", "Idempotent ingest: unchanged files skipped", "Failed ingest rolls back new chunks; old version still serves" ] }
+    { "dot": "emerald", "title": "Runtime swap (dev → production)", "items": [ "Dev: Groq chat + FastEmbed embeddings + Chroma", "Production: Azure OpenAI chat + embeddings + Azure AI Search", "Only providers.py branches on ENVIRONMENT", "Azure AI Search: API key if set, else DefaultAzureCredential" ] },
+    { "dot": "cyan", "title": "Evidence gate & refusal", "items": [ "Chunks scoring below RELEVANCE_THRESHOLD (cosine, default 0.6) are dropped", "No relevant chunks → refusal without calling the LLM", "Azure scores are converted back to cosine, so one threshold works in both environments", "A refusal answer from the LLM also clears the sources" ] },
+    { "dot": "rose", "title": "Security & boundaries", "items": [ "safe_doc_path blocks ../ traversal on docs", "Audio checked by content type and 25 MB limit", "Groq key stays server-side; UI sends only audio bytes", "Question text is never logged", "Azure index is only verified at startup, never created by code" ] },
+    { "dot": "violet", "title": "Document lifecycle", "items": [ "uploaded → processing → ready (or failed)", "Unchanged files are skipped on restart (version check)", "Failed ingest deletes the new chunks; the old version keeps serving" ] },
+    { "dot": "amber", "title": "Monitoring & evals", "items": [ "API exposes query, refusal, retrieval-score and chunk metrics on /metrics", "Exporter reads the latest DeepEval run from Confident AI, else the local .deepeval file", "Eval gate workflow runs the suite against a live API on push / PR", "Terraform provisions Storage, AI Search and Key Vault; src/ does not read Storage or Key Vault" ] }
   ]
 }
