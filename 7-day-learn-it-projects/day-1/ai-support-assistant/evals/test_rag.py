@@ -45,6 +45,7 @@ CONTEXTUAL_RECALL_THRESHOLD = 0.6
 # 1. Refusals — out-of-scope questions
 # =============================================================================
 
+
 class TestRefusals:
     """The assistant must refuse every question not covered by the docs.
 
@@ -67,6 +68,7 @@ class TestRefusals:
 # =============================================================================
 # 2. Answer relevancy — parametrised per answerable case
 # =============================================================================
+
 
 @pytest.mark.parametrize(
     "case_id",
@@ -95,6 +97,7 @@ def test_answer_relevancy(case_id: str, answerable_cases: list[LLMTestCase]) -> 
 # =============================================================================
 # 3. Faithfulness — answers must be grounded in retrieved context
 # =============================================================================
+
 
 @pytest.mark.parametrize(
     "case_id",
@@ -126,6 +129,7 @@ def test_faithfulness(case_id: str, answerable_cases: list[LLMTestCase]) -> None
 # 4. Contextual recall — retrieval captured the needed information
 # =============================================================================
 
+
 @pytest.mark.parametrize(
     "case_id",
     [
@@ -155,18 +159,19 @@ def test_contextual_recall(case_id: str, answerable_cases: list[LLMTestCase]) ->
 # 5. Source coverage — expected source files are cited
 # =============================================================================
 
+
 class TestSourceCoverage:
     """The answer cites at least one chunk from every expected source file."""
 
     _EXPECTED_SOURCES: dict[str, list[str]] = {
-        "grinding-80bar":        ["hydraulic_press_repair_manual.txt"],
-        "fault-code-e02":        ["hydraulic_press_repair_manual.txt"],
-        "slow-ram-hp3":          ["hydraulic_press_repair_manual.txt"],
-        "oil-filter-interval":   ["hydraulic_press_repair_manual.txt"],
-        "e05-no-start":          ["hydraulic_press_repair_manual.txt"],
-        "technician-pune":       ["technician_roster_and_dispatch.txt"],
-        "emergency-booking":     ["technician_roster_and_dispatch.txt"],
-        "warranty-oil-condition":["hydraulic_press_repair_manual.txt"],
+        "grinding-80bar": ["hydraulic_press_repair_manual.txt"],
+        "fault-code-e02": ["hydraulic_press_repair_manual.txt"],
+        "slow-ram-hp3": ["hydraulic_press_repair_manual.txt"],
+        "oil-filter-interval": ["hydraulic_press_repair_manual.txt"],
+        "e05-no-start": ["hydraulic_press_repair_manual.txt"],
+        "technician-pune": ["technician_roster_and_dispatch.txt"],
+        "emergency-booking": ["technician_roster_and_dispatch.txt"],
+        "warranty-oil-condition": ["hydraulic_press_repair_manual.txt"],
     }
 
     def test_source_coverage(self, answerable_cases: list[LLMTestCase]) -> None:

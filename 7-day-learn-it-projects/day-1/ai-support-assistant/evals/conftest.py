@@ -85,8 +85,8 @@ def _build_test_case(case: dict[str, Any]) -> LLMTestCase:
         actual_output=result["answer"],
         expected_output=case["expected_output"],
         retrieval_context=context,
-        name=case["id"],           # used by DeepEval dashboard; also our stable ID
-        tags=[case["category"]],   # surfaces the category in DeepEval's UI
+        name=case["id"],  # used by DeepEval dashboard; also our stable ID
+        tags=[case["category"]],  # surfaces the category in DeepEval's UI
         metadata={
             # Store our custom fields here — the only Pydantic-safe way to attach
             # extra data that is not a standard LLMTestCase field.
@@ -99,11 +99,13 @@ def _build_test_case(case: dict[str, Any]) -> LLMTestCase:
 
 # ── helpers for fixtures ───────────────────────────────────────────────────────
 
+
 def _is_refusal(tc: LLMTestCase) -> bool:
     return bool((tc.metadata or {}).get("should_refuse", False))
 
 
 # ── Session-scoped fixtures ────────────────────────────────────────────────────
+
 
 @pytest.fixture(scope="session")
 def golden_cases() -> list[dict]:
