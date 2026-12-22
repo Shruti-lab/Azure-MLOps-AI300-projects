@@ -3,15 +3,15 @@
   "diagram_type": "architecture",
   "layout": { "mode": "auto" },
   "meta": {
-    "title": "Field-Service Assistant — RAG Architecture",
+    "title": "AI Support Assistant — RAG Architecture",
     "output": ".archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html",
     "quality_profile": "showcase",
     "locale": "en",
     "repository": {
-      "url": "https://github.com/Shruti-lab/field-service-assistant",
+      "url": "https://github.com/Shruti-lab/Azure-MLOps-AI300-projects",
       "provider": "github",
       "link_mode": "web",
-      "revision": "944d2e0cc2c567ae5c60a01fc9ef9c57abda29a3"
+      "revision": "d1fdba3c81a174d59b4d0945ac9841501a9d688a"
     }
   },
   "components": [
