@@ -12,6 +12,13 @@ Or run the following command in linux in this directory to open the html file:
 ```bash
 xdg-open .archify/architecture-ai-support-assistant-20261206/ai-support-architecture.html
 ```
+## Application Demo
+
+[▶ Play the video](application-screencasts/Field-Service-RAG-Architecture.mp4)
+
+| Grafana dashboard 1 | Grafana dashboard 2 |
+| --- | --- |
+| [![Grafana dashboard 1](application-screencasts/Grafana-dashboard-1.png)](application-screencasts/Grafana-dashboard-1.png) | [![Grafana dashboard 2](application-screencasts/Grafana-dashboard-2.png)](application-screencasts/Grafana-dashboard-2.png) |
 
 ## Milestone 1
 

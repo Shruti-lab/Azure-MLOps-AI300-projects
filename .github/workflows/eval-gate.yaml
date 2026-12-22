@@ -21,9 +21,9 @@ jobs:
       ENVIRONMENT: dev
       ADMIN_EMAIL: ci@example.com
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-      GROQ_CHAT_MODEL: openai/gpt-oss-120b
-      GROQ_AUDIO_MODEL: whisper-large-v3-turbo
-      LLM_JUDGE_MODEL: openai/gpt-oss-120b
+      GROQ_CHAT_MODEL: ${{ vars.GROQ_CHAT_MODEL || 'openai/gpt-oss-120b' }}
+      GROQ_AUDIO_MODEL: ${{ vars.GROQ_AUDIO_MODEL || 'whisper-large-v3-turbo' }}
+      LLM_JUDGE_MODEL: ${{ vars.LLM_JUDGE_MODEL || 'openai/gpt-oss-120b' }}
 
     steps:
       - uses: actions/checkout@v4
