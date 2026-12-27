@@ -38,6 +38,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # Fast unit tests (no network, no LLM): uploads, PDF, auth, rate limits and
+      # per-user isolation. A failure here stops the pipeline before the slower evals.
+      - name: Unit tests
+        run: python -m pytest tests/ -q
+
       - name: Start API in background
         run: |
           uvicorn src.main:app --host 127.0.0.1 --port 8000 &

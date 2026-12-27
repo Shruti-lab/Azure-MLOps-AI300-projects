@@ -1,6 +1,6 @@
 # Pydantic schema
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -18,6 +18,7 @@ class SourceRef(BaseModel):
     doc_id: str
     file_name: str
     snippet: str
+    page: int | None = None  # 1-based page of a PDF; None for .md / .txt
 
 
 class QueryResponse(BaseModel):
@@ -36,6 +37,7 @@ class DocumentInfo(BaseModel):
     file_name: str
     status: DocumentStatus
     version: str
+    format: str = ""
 
 
 class StoredDocument(BaseModel):
@@ -49,6 +51,18 @@ class StoredDocument(BaseModel):
     uploaded_at: datetime
     processed_at: datetime | None = None
     error_message: str | None = None
+    # defaults keep registry files written before these fields existed loadable
+    owner: str | None = None
+    format: str = ""
+
+
+class EventGridEvent(BaseModel):
+    """One event delivered by Event Grid (only the fields we use)."""
+
+    id: str
+    event_type: str = Field(alias="eventType")
+    subject: str = ""
+    data: dict[str, Any] = Field(default_factory=dict)
 
 
 # class AzureSearchRecord(BaseModel):

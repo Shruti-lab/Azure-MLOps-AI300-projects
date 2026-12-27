@@ -13,6 +13,7 @@ when the available documents do not contain enough evidence.
 | Storage account | `staisupportdev<unique>` | Stores original uploaded documents and optional processed chunk files. Storage account names must be globally unique and use lowercase letters and numbers. |
 | Blob container | `documents` | Stores the original files. The application does not modify these files. |
 | Blob container | `processed` | Optionally stores extracted text and chunk JSON for auditing and reprocessing. |
+| Cosmos DB account | `cosmos-ai-support-dev-<unique>` | Stores one metadata item per document (owner, status, version, format, upload time). |
 | Azure Function App | `func-ai-support-dev-<unique>` | Hosts the upload, ingestion, and question-answering API functions. |
 | Event Grid | `evg-ai-support-dev` | Starts document ingestion after a blob is created. |
 | Azure AI Search | `srch-ai-support-dev-<unique>` | Stores document chunks, metadata, and vectors for hybrid retrieval. |
@@ -47,12 +48,24 @@ flowchart LR
 
 ## Where Documents Are Stored
 
-The original upload is stored in the `documents` Blob container. Use a stable
-path that includes the document ID:
+The original upload is stored in the `documents` Blob container, in a folder
+for the user who uploaded it. Every document has exactly one owner and nothing
+is shared between users:
 
 ```text
-documents/{document_id}/{file_name}
+documents/{owner}/{document_id}/{file_name}
+documents/tg-123456789/tg-123456789_manual-pdf/Manual.pdf
 ```
+
+The `owner` is the chat-bot user id (for example `tg-` plus the Telegram user
+id). The document id starts with the owner, so two users who upload a file with
+the same name never collide.
+
+Users upload and ask questions through a Telegram bot. Telegram calls the
+app's `/telegram/webhook` endpoint (no polling). The app checks Telegram's
+secret header, allows private chats from an allowlist of user ids only, and
+uses `tg-<telegram user id>` as the owner. When indexing finishes, the app
+messages the user that the document is ready or failed.
 
 The original file should be retained so it can be downloaded, reprocessed, or
 audited later. Do not use the search index as the source of truth for the
@@ -62,9 +75,10 @@ Store document metadata separately from the file contents. At minimum, track:
 
 ```text
 document_id
+owner
 file_name
 blob_path
-content_type
+format          pdf, md or txt
 version
 status
 uploaded_at
@@ -72,9 +86,18 @@ processed_at
 error_message
 ```
 
-For the first version, this metadata can be stored in a JSON sidecar in Blob
-Storage. A database such as Azure Cosmos DB can be added later if the project
-needs richer status queries, ownership, or document history.
+The metadata is stored in **Azure Cosmos DB for NoSQL** (serverless), one item
+per document, with `/owner` as the partition key. Listing "my documents" reads
+a single partition. Every layer keeps users apart:
+
+| Layer | How it keeps users apart |
+| --- | --- |
+| Blob Storage | One folder per user. Only the app's managed identity can read it. |
+| Cosmos DB | Partition key `/owner`; every read checks that the caller is the owner. |
+| Azure AI Search | Every chunk has an `owner` field and every query carries `owner eq '<user>'`. A query without an owner is refused. |
+
+In development there are no users: the app reads the `docs/` folder, keeps its
+registry in a local JSON file and uses Chroma, as before.
 
 ## Where Chunking Happens
 
@@ -110,6 +133,7 @@ metadata       JSON string of the chunk metadata (required by the LangChain wrap
 file_name      original file name
 blob_path      source Blob Storage path
 version        document version
+owner          user who uploaded the document (filterable; used on every query)
 ```
 
 The `contentVector` field is used for vector search. The first version

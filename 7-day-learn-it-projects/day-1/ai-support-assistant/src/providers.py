@@ -16,6 +16,7 @@ from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_core.language_models import BaseChatModel
 from langchain_core.vectorstores import VectorStore
+from pydantic import SecretStr
 
 from src.config import settings
 
@@ -30,7 +31,8 @@ INDEX_CONTENT_FIELD = "content"
 INDEX_METADATA_FIELD = "metadata"
 # Metadata keys that LangChain also writes as real, filterable top-level index fields
 # (it does this only when the metadata key equals the index field name).
-INDEX_EXTRA_FIELDS = ("document_id", "file_name", "blob_path", "version")
+# `owner` is what keeps one user's documents out of another user's answers.
+INDEX_EXTRA_FIELDS = ("document_id", "file_name", "blob_path", "version", "owner")
 
 
 # ---------------------------------------------------------------- embeddings
@@ -212,19 +214,79 @@ def get_vectorstore() -> VectorStore:
     )
 
 
-def similarity_search(question: str, k: int) -> list[tuple[Document, float]]:
+def similarity_search(
+    question: str, k: int, owner: str | None = None
+) -> list[tuple[Document, float]]:
     """Top-k chunks with a score that means the SAME thing in dev and production:
-    cosine similarity (1 = identical, 0 = unrelated)."""
-    hits = get_vectorstore().similarity_search_with_relevance_scores(question, k=k)
-    if settings.is_production:
-        # Azure returns 1 / (1 + cosine_distance) in the range 0.333..1.0 for cosine.
-        # Convert back to plain cosine so one relevance_threshold works everywhere.
-        hits = [(doc, 2.0 - 1.0 / score) for doc, score in hits]
-    return hits
+    cosine similarity (1 = identical, 0 = unrelated).
+
+    Production: only the caller's own chunks are searched (`owner` is required, so
+    a missing filter fails closed instead of searching everybody's documents).
+    Dev has no users and searches everything, as before.
+    """
+    if not settings.is_production:
+        return get_vectorstore().similarity_search_with_relevance_scores(question, k=k)
+    if not owner:
+        raise ValueError("owner is required in production")
+    hits = get_vectorstore().similarity_search_with_relevance_scores(
+        question, k=k, filters=f"owner eq '{_odata(owner)}'"
+    )
+    # Azure returns 1 / (1 + cosine_distance) in the range 0.333..1.0 for cosine.
+    # Convert back to plain cosine so one relevance_threshold works everywhere.
+    return [(doc, 2.0 - 1.0 / score) for doc, score in hits]
 
 
 def _odata(value: str) -> str:
     return value.replace("'", "''")
+
+
+# ---------------------------------------------------------------- production only:
+# originals in Blob Storage, metadata in Cosmos DB
+def _azure_credential(key: SecretStr | None):
+    """Account key when given (local use), otherwise managed identity."""
+    if key and key.get_secret_value():
+        return key.get_secret_value()
+    from azure.identity import DefaultAzureCredential
+
+    return DefaultAzureCredential()
+
+
+@lru_cache
+def _blob_container():
+    from azure.storage.blob import BlobServiceClient
+
+    service = BlobServiceClient(
+        settings.azure_storage_account_url, credential=_azure_credential(None)
+    )
+    return service.get_container_client(settings.azure_storage_container)
+
+
+def save_original(blob_path: str, data: bytes) -> None:
+    """Store the uploaded file unchanged. Overwriting the same path makes a new
+    version; keep blob versioning/soft delete on (AZURE_STEPS.md section 3)."""
+    _blob_container().upload_blob(name=blob_path, data=data, overwrite=True, timeout=30)
+
+
+def read_original(blob_path: str) -> bytes:
+    return _blob_container().download_blob(blob_path, timeout=30).readall()
+
+
+@lru_cache
+def get_cosmos_registry():
+    """Document metadata store. Fails at startup if the container is missing."""
+    from azure.cosmos import CosmosClient
+
+    from src.db.cosmos import CosmosRegistry
+
+    client = CosmosClient(
+        settings.azure_cosmos_endpoint,
+        credential=_azure_credential(settings.azure_cosmos_key),
+    )
+    container = client.get_database_client(
+        settings.azure_cosmos_database
+    ).get_container_client(settings.azure_cosmos_container)
+    container.read()  # raises if the database or container does not exist
+    return CosmosRegistry(container)
 
 
 _DELETE_BATCH = 500  # chunks deleted per Azure Search round-trip

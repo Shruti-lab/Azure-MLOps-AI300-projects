@@ -17,9 +17,13 @@ from src.db.schema import DocumentStatus, StoredDocument
 
 logger = logging.getLogger(__name__)
 
+# Production only: the chat-bot user id (e.g. "tg-123456789"). '_' is not allowed
+# because it separates the owner from the file name inside a document id.
+OWNER_PATTERN = r"^[a-z0-9-]{1,64}$"
+
 # 3c: which status changes are allowed
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
-    "uploaded": {"processing"},
+    "uploaded": {"processing", "failed"},  # failed: the original could not be stored
     "processing": {"ready", "failed"},
     "ready": {"processing"},  # re-ingest a new version
     "failed": {"processing"},  # retry
@@ -36,6 +40,8 @@ class DocumentRecord:
     uploaded_at: datetime
     processed_at: datetime | None = None
     error_message: str | None = None
+    owner: str | None = None  # production only; None in dev (no users)
+    format: str = ""  # production only: "pdf", "md" or "txt"
 
     def mark(self, new_status: DocumentStatus, error: str | None = None):
         if new_status not in ALLOWED_TRANSITIONS[self.status]:
@@ -49,24 +55,41 @@ class DocumentRecord:
 
 
 # ---------- helpers ----------
-def create_doc_id(file_name: str) -> str:
+def create_doc_id(file_name: str, owner: str | None = None) -> str:
     """Collision-free ID derived from the full filename including extension.
 
     'Azure Function 500.md'  -> 'azure-function-500-md'
     'manual.txt'             -> 'manual-txt'
     'guide.md' vs 'guide.txt' -> different IDs, as required.
+    owner 'tg-42', 'a.pdf'   -> 'tg-42_a-pdf': two users never share a document ID.
 
     The extension separator '.' is replaced by '-', so the result only
-    contains characters valid in Azure AI Search key fields ([a-z0-9-]).
+    contains characters valid in Azure AI Search key fields ([a-z0-9_-]).
+    Without an owner (dev) the ID has no prefix, exactly as before.
     """
     # Use the whole filename (stem + extension), not just the stem.
     normalised = Path(file_name).name.lower()
-    return re.sub(r"[^a-z0-9]+", "-", normalised).strip("-")
+    slug = re.sub(r"[^a-z0-9]+", "-", normalised).strip("-")
+    return slug if owner is None else f"{owner}_{slug}"
+
+
+def safe_file_name(name: str) -> str:
+    """Strip any directory part and unsafe characters from an uploaded file name."""
+    base = Path(name.replace("\\", "/")).name
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", base).strip("._")[:100]
+    if not cleaned:
+        raise ValueError("Invalid file name")
+    return cleaned
+
+
+def compute_version_bytes(data: bytes) -> str:
+    """Same content = same version. Edited content = new version."""
+    return hashlib.sha256(data).hexdigest()[:12]
 
 
 def compute_version(file_path: Path) -> str:
     """Same file content = same version. Edited file = new version."""
-    return hashlib.sha256(file_path.read_bytes()).hexdigest()[:12]
+    return compute_version_bytes(file_path.read_bytes())
 
 
 def safe_doc_path(docs_dir: str, relative_path: str) -> Path:
@@ -147,10 +170,11 @@ class DocumentRegistry:
             if tmp.exists():
                 tmp.unlink(missing_ok=True)
 
-    def list_docs(self) -> list[DocumentRecord]:
+    def list_docs(self, owner: str | None = None) -> list[DocumentRecord]:
         with FileLock(self._lock_path):
             records = self._load_locked()
-        return sorted(records.values(), key=lambda r: r.uploaded_at)
+        rows = [r for r in records.values() if owner is None or r.owner == owner]
+        return sorted(rows, key=lambda r: r.uploaded_at)
 
     def get_doc(self, doc_id: str) -> DocumentRecord | None:
         with FileLock(self._lock_path):

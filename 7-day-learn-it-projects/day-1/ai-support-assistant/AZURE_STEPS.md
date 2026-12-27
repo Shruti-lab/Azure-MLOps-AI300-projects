@@ -56,8 +56,21 @@ removed together.
 9. Create a private container named `documents`.
 10. Create a private container named `processed`.
 
-The application writes original uploads to `documents`. It may write extracted
-text and chunk backups to `processed`.
+The application writes original uploads to `documents`, one folder per user:
+
+```text
+documents/{user_id}/{doc_id}/{file_name}
+documents/tg-123456789/tg-123456789_manual-pdf/Manual.pdf
+```
+
+The `user_id` comes from the chat bot (for example `tg-` plus the Telegram
+user id) and is checked against `^[a-z0-9-]{1,64}$` before it is used in a path.
+Do not give end users direct access to the container: every read and write goes
+through the app, which is what keeps one user's folder private. The app may also
+write extracted text and chunk backups to `processed`.
+
+Turn on **blob versioning** (Data protection) so that uploading a changed file
+with the same name keeps the previous content.
 
 ## 4. Create Log Analytics and Application Insights
 
@@ -102,6 +115,7 @@ leave the box unticked.
 | `file_name` | `Edm.String` | | Yes | Yes | | | | |
 | `blob_path` | `Edm.String` | | Yes | | | | | |
 | `version` | `Edm.String` | | Yes | Yes | | | | |
+| `owner` | `Edm.String` | | Yes | Yes | | | | |
 
 Why each field exists:
 
@@ -117,6 +131,12 @@ Why each field exists:
 - `document_id`, `version`: **Filterable** is required. The app uses a filter
   on them to delete older versions of a document after a new one is indexed.
 - `file_name`, `blob_path`: shown to the user as the source of an answer.
+- `owner`: the user who uploaded the document (for example `tg-123456789`).
+  **Filterable** is required. Every search carries the filter
+  `owner eq '<user>'`, which is what keeps one user's documents out of another
+  user's answers. If you add this field to an index that already holds chunks,
+  delete those chunks and let the documents be re-uploaded: old chunks have no
+  owner, so no user could ever find them.
 
 Vector configuration for `contentVector`:
 
@@ -127,9 +147,8 @@ Vector configuration for `contentVector`:
 - Create a **vector search profile** (any name, for example `vector-profile`)
   that uses an **HNSW** algorithm with the **cosine** metric.
 
-The `page_number` field from the earlier draft is removed: the first version
-loads plain `.md` and `.txt` files, which have no pages. Add it later together
-with PDF support.
+PDF page numbers need no index field: the page is stored inside the `metadata`
+JSON string and returned with each search result.
 
 ### Field names: LangChain vs Azure AI Search
 
@@ -146,10 +165,30 @@ expects four fixed roles and, by default, these names:
 `src/providers.py` maps the two that differ (`chunk_id`, `contentVector`)
 through LangChain's `AZURESEARCH_FIELDS_ID` and
 `AZURESEARCH_FIELDS_CONTENT_VECTOR` settings. Any other metadata key
-(`document_id`, `file_name`, `blob_path`, `version`) is also written as its own
+(`document_id`, `file_name`, `blob_path`, `version`, `owner`) is also written as its own
 top-level index field, but only when an index field with exactly that name
-exists. That is why these four names must match the metadata keys in
+exists. That is why these five names must match the metadata keys in
 `src/retriever.py`.
+
+## 5b. Create Cosmos DB for Document Metadata
+
+One item per uploaded document: its id, owner, file name, blob path, format,
+version, status, upload time and error message. Blob Storage holds the file;
+Cosmos DB holds what the app knows about it.
+
+1. Search for **Azure Cosmos DB** and select **Create** for **Azure Cosmos DB
+   for NoSQL**.
+2. Select `rg-ai-support-dev` and name the account `cosmos-ai-support-dev-<unique>`.
+3. Choose **Serverless** as the capacity mode (pay per request, nothing when idle).
+4. Use the same region as the other resources, then **Review + create**.
+5. Open the account, go to **Data Explorer > New Container**.
+6. Create a new database `support` and a container `documents`.
+7. Set the **partition key** to `/owner`. This puts each user's documents in
+   their own partition, so listing "my documents" reads one partition only.
+8. Keep the default indexing policy.
+
+The app checks at startup that the database and container exist. It never
+creates them. Do not change the partition key later: Cosmos DB cannot alter it.
 
 ## 6. Create Azure OpenAI and Model Deployments
 
@@ -213,6 +252,14 @@ ENVIRONMENT=production
 ADMIN_EMAIL
 AZURE_STORAGE_ACCOUNT_URL
 AZURE_STORAGE_CONTAINER=documents
+AZURE_COSMOS_ENDPOINT
+AZURE_COSMOS_DATABASE=support
+AZURE_COSMOS_CONTAINER=documents
+ACCESS_CODE                 (Key Vault reference)
+EVENT_SECRET                (Key Vault reference)
+TELEGRAM_BOT_TOKEN          (Key Vault reference, see section 9b)
+TELEGRAM_WEBHOOK_SECRET     (Key Vault reference, see section 9b)
+TELEGRAM_ALLOWED_USER_IDS   (numeric ids, comma separated)
 AZURE_SEARCH_ENDPOINT
 AZURE_SEARCH_INDEX_NAME=support-chunks
 AZURE_OPENAI_ENDPOINT
@@ -231,6 +278,25 @@ your machine. The identity needs two roles on the Search service:
 Contributor** (the startup check reads the index definition; Azure has no
 narrower built-in role for that read). The app never creates or deletes indexes.
 
+Generate `ACCESS_CODE` and `EVENT_SECRET` as two different random values of at
+least 16 characters, for example
+`python -c "import secrets; print(secrets.token_urlsafe(32))"`. The chat bot
+sends `ACCESS_CODE` in the `X-Access-Code` header; Event Grid sends
+`EVENT_SECRET` in `X-Event-Secret`. Keep them separate so that the event
+secret can start indexing but can never act as a user.
+
+Give the same managed identity these two more roles:
+
+- **Storage Blob Data Contributor** on the storage account (write the
+  uploaded originals, read them back for indexing).
+- **Cosmos DB Built-in Data Contributor** on the Cosmos DB account. This is a
+  *data-plane* role: assign it from **Cosmos DB account > Access control (IAM)**
+  or with `az cosmosdb sql role assignment create`; the normal Azure role list
+  does not include it. `AZURE_COSMOS_KEY` stays empty.
+
+With `ENVIRONMENT=production` the app does not index the `docs/` folder. Every
+user uploads their own files through `POST /assistant/v1/doc`.
+
 ## 9. Connect Blob Storage to Event Grid
 
 1. Open the storage account.
@@ -240,13 +306,66 @@ narrower built-in role for that read). The app never creates or deletes indexes.
 5. Set the event type to **Blob Created**.
 6. Filter the subject to the `documents` container if the Portal offers a
    subject filter.
-7. Choose the Function endpoint as the destination after the ingestion
-   Function exists.
-8. Select **Create**.
+7. Choose **Web Hook** as the endpoint type and enter
+   `https://<app-host>/events/blob`. Event Grid first sends a one-time
+   validation event; the app answers it automatically.
+8. Under **Delivery properties**, add a static header `X-Event-Secret` whose
+   value is `EVENT_SECRET`, and tick **Is secret**. Without it the app returns
+   401 and ignores the event.
+9. Select **Create**.
+
+The app answers Event Grid straight away and indexes in the background. Event
+Grid can deliver an event twice; the app compares the file's content hash with
+the stored version and skips a document it has already indexed, so there are
+never duplicate chunks. The result (`ready` or `failed`, with a short reason)
+is written to the document's metadata in Cosmos DB.
 
 If the Portal does not show the Function endpoint yet, create the Event Grid
 subscription after deployment from the Function App's Event Grid integration
 screen.
+
+Verify in the Portal that **Delivery properties** accepts a static header for a
+Web Hook endpoint. If your subscription does not offer it, do not remove the
+`X-Event-Secret` check. Put the endpoint behind another control instead (for
+example an Event Grid triggered Azure Function that calls the app).
+
+## 9b. Connect the Telegram Bot
+
+Users reach the app through a Telegram bot. It works only through a webhook:
+Telegram calls `POST /telegram/webhook` when a user writes. There is no
+polling, so nothing runs while nobody is chatting.
+
+1. In Telegram, open **@BotFather**, send `/newbot` and follow the prompts.
+   Copy the bot token.
+2. Find your own numeric Telegram id with **@userinfobot**. Use it for
+   `TELEGRAM_ALLOWED_USER_IDS`. Use `*` only if anyone may use the bot.
+3. Generate the webhook secret (16-256 characters of letters, digits, `_` and
+   `-`): `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+4. Store the bot token and the webhook secret as Key Vault secrets and add
+   `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` to the app settings as Key
+   Vault references. Add `TELEGRAM_ALLOWED_USER_IDS` as a normal setting.
+5. After the app is deployed, register the webhook. Read the values into shell
+   variables so they are not saved in a file or shell history:
+
+   ```bash
+   read -rs TELEGRAM_BOT_TOKEN
+   read -rs TELEGRAM_WEBHOOK_SECRET
+   curl --fail --silent --show-error \
+     "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
+     --data-urlencode "url=https://<app-host>/telegram/webhook" \
+     --data-urlencode "secret_token=${TELEGRAM_WEBHOOK_SECRET}" \
+     --data-urlencode 'allowed_updates=["message"]'
+   ```
+
+   Telegram only accepts HTTPS webhooks with a valid certificate. The App
+   Service default hostname already has one.
+6. Send `/help` to the bot. Send a PDF, wait for the "ready" message, then ask
+   a question about it.
+
+Telegram sends the secret back in the `X-Telegram-Bot-Api-Secret-Token` header
+and the app rejects any request without it. If either value leaks, rotate it
+(BotFather `/revoke` for the token). Leave `TELEGRAM_BOT_TOKEN` unset to run
+production without the bot.
 
 ## 10. Prepare the Application for Deployment
 
@@ -339,7 +458,14 @@ retention policy says it can be deleted.
 
 ## 15. Final Checklist
 
-- [ ] Original documents are private in Blob Storage.
+- [ ] Original documents are private in Blob Storage, one folder per user.
+- [ ] The `support-chunks` index has the filterable `owner` field.
+- [ ] The Cosmos DB container `documents` exists with partition key `/owner`.
+- [ ] `ACCESS_CODE` and `EVENT_SECRET` are different and stored in Key Vault.
+- [ ] The Event Grid subscription sends the `X-Event-Secret` header.
+- [ ] The Telegram token and webhook secret are Key Vault references and the
+      webhook is registered with `secret_token`.
+- [ ] Two test users cannot see each other's documents or answers.
 - [ ] The ingestion trigger runs only for the `documents` container.
 - [ ] The Search index contains chunks and matching vectors.
 - [ ] The embedding deployment and Search vector dimensions match.
